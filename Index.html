@@ -1,0 +1,2467 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="لعبة اختبار الذكاء — 700 مستوى ألغاز وخدع واستنتاج ومين المجرم، عندك 3 قلوب بس وكل غلطة بتخسّرك قلب">
+<link rel="icon" href="data:,">
+<title>لعبة اختبار الذكاء</title>
+<style>
+:root{
+  --bg:#eef0ff; --card:#ffffff; --ink:#1d1b4b; --muted:#5b5891;
+  --brand:#6d28d9; --brand2:#9333ea; --amber:#f59e0b; --good:#16a34a; --bad:#dc2626;
+  --tile:#f3f0ff; --tile-border:#ddd6fe; --shadow:0 10px 30px rgba(76,29,149,.14);
+}
+@media (prefers-color-scheme: dark){
+  :root{ --bg:#12102b; --card:#1e1b45; --ink:#f1efff; --muted:#b6b2e6;
+    --brand:#a78bfa; --brand2:#c084fc; --tile:#2a2660; --tile-border:#443e8f;
+    --shadow:0 10px 30px rgba(0,0,0,.45); }
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Noto Sans Arabic",Tahoma,Arial,sans-serif;
+  background:var(--bg); color:var(--ink); min-height:100dvh;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit;min-height:44px}
+.wrap{max-width:680px;margin:0 auto;padding:14px 16px 28px}
+.topbar{display:flex;align-items:center;gap:10px;padding:6px 2px 14px}
+.pill{background:var(--card);border:1.5px solid var(--tile-border);border-radius:999px;
+  padding:7px 14px;font-weight:700;font-size:15px;box-shadow:var(--shadow);min-height:40px}
+.spacer{flex:1}
+.card{background:var(--card);border-radius:26px;box-shadow:var(--shadow);padding:24px 20px}
+.hero{text-align:center;padding:30px 20px 26px}
+.brain{font-size:84px;line-height:1;display:block;animation:float 2.6s ease-in-out infinite}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-10px) rotate(3deg)}}
+h1{font-size:32px;margin:14px 0 6px;line-height:1.25}
+.sub{color:var(--muted);font-size:16px;margin:0 0 20px;line-height:1.7}
+.play{display:block;width:100%;background:linear-gradient(135deg,var(--brand),var(--brand2));
+  color:#fff;font-size:22px;font-weight:800;border-radius:18px;padding:16px;min-height:62px;
+  box-shadow:0 8px 20px rgba(109,40,217,.35)}
+.play:active{transform:scale(.98)}
+.stats{display:flex;gap:10px;margin-top:16px}
+.stat{flex:1;background:var(--tile);border:1.5px solid var(--tile-border);border-radius:16px;padding:12px 6px;text-align:center}
+.stat b{display:block;font-size:22px}
+.stat span{color:var(--muted);font-size:13px}
+h2{font-size:19px;margin:26px 4px 12px}
+.chapters{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+@media(min-width:560px){.chapters{grid-template-columns:repeat(7,1fr)}}
+.chapters button{background:var(--card);border:1.5px solid var(--tile-border);
+  border-radius:14px;padding:10px 2px;font-weight:700;font-size:13px;white-space:nowrap}
+.chapters button.on{background:var(--brand);color:#fff;border-color:var(--brand)}
+.grid{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-top:14px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(10,1fr)}}
+.lvl{background:var(--card);border:1.5px solid var(--tile-border);border-radius:14px;
+  aspect-ratio:1;font-weight:800;font-size:16px;position:relative;padding:0}
+.lvl.done{background:var(--good);border-color:var(--good);color:#fff}
+.lvl.cur{outline:3px solid var(--amber);outline-offset:1px}
+.lvl:active{transform:scale(.94)}
+/* game */
+.hidden{display:none!important}
+.ghead{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.iconbtn{background:var(--card);border:1.5px solid var(--tile-border);border-radius:14px;
+  width:48px;height:48px;font-size:20px;box-shadow:var(--shadow);flex:none}
+.lvlname{font-weight:800;font-size:18px}
+.bar{height:12px;background:var(--tile);border-radius:999px;overflow:hidden;margin:4px 0 16px}
+.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--amber),#f97316);
+  border-radius:999px;transition:width .35s ease}
+.q{font-size:clamp(20px,5.6vw,25px);font-weight:800;line-height:1.6;text-align:center;margin:6px 0 18px;white-space:pre-line}
+.scene{text-align:center;font-size:clamp(21px,6.2vw,32px);line-height:1.65;white-space:pre-line;margin:0 0 18px;letter-spacing:2px;font-weight:700}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.opt{background:var(--tile);border:2px solid var(--tile-border);border-radius:18px;
+  padding:15px 9px;font-size:20px;font-weight:800;min-height:66px;word-break:break-word;line-height:1.45}
+.opt:active{transform:scale(.97)}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.tiles.four{grid-template-columns:repeat(4,1fr)}
+.tile{background:var(--tile);border:2px solid var(--tile-border);border-radius:18px;
+  font-size:clamp(23px,6.8vw,34px);font-weight:800;min-height:78px;padding:6px;position:relative;line-height:1.25;overflow-wrap:anywhere}
+.tile:active{transform:scale(.95)}
+.tile .n{position:absolute;top:6px;inset-inline-start:8px;background:var(--brand);color:#fff;
+  font-size:14px;font-weight:800;width:26px;height:26px;border-radius:50%;display:grid;place-items:center}
+.tile.picked{border-color:var(--brand);background:var(--card)}
+.tile.flash{border-color:var(--amber);background:#fef3c7;transform:scale(1.07)}
+@media(prefers-color-scheme:dark){.tile.flash{background:#57430a}}
+.tile:disabled,.opt:disabled{opacity:.45;cursor:default}
+.right{border-color:var(--good)!important;background:#dcfce7!important;color:#14532d;opacity:1!important}
+@media(prefers-color-scheme:dark){.right{background:#14532d!important;color:#dcfce7}}
+.wrongpick{border-color:var(--bad)!important;background:#fee2e2!important;color:#7f1d1d;opacity:.55!important;text-decoration:line-through}
+@media(prefers-color-scheme:dark){.wrongpick{background:#450a0a!important;color:#fecaca}}
+#tryPill{font-size:17px;letter-spacing:2px}
+.shake{animation:shake .4s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-7px)}75%{transform:translateX(7px)}}
+.dragzone{text-align:center;margin-bottom:18px}
+.dragitem{display:inline-grid;place-items:center;min-width:118px;height:90px;padding:8px 18px;font-size:36px;font-weight:800;
+  background:var(--tile);border:2.5px dashed var(--brand);border-radius:24px;
+  touch-action:none;user-select:none;-webkit-user-select:none;position:relative;z-index:5}
+.targets{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.feedback{margin-top:18px;border-radius:18px;padding:16px;font-size:17px;line-height:1.7;display:none}
+.feedback.show{display:block}
+.feedback.good{background:#dcfce7;color:#14532d}
+.feedback.hintbox{background:#fef3c7;color:#713f12}
+.feedback.bad{background:#fee2e2;color:#7f1d1d;font-weight:700;text-align:center}
+@media(prefers-color-scheme:dark){.feedback.good{background:#14532d;color:#dcfce7}.feedback.hintbox{background:#57430a;color:#fde68a}.feedback.bad{background:#450a0a;color:#fecaca}}
+.actions{display:flex;gap:10px;margin-top:18px}
+.hintbtn{flex:1;background:var(--card);border:2px solid var(--amber);color:inherit;
+  border-radius:16px;font-weight:800;font-size:17px;padding:13px}
+.nextbtn{flex:2;background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;
+  border-radius:16px;font-weight:800;font-size:18px;padding:13px}
+.watch{text-align:center;color:var(--muted);font-weight:700;margin:0 0 14px;font-size:16px}
+.confetti{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.confetti i{position:absolute;top:-14px;width:10px;height:14px;border-radius:3px;animation:fall 1.4s ease-in forwards}
+@keyframes fall{to{transform:translateY(105dvh) rotate(560deg);opacity:.7}}
+@media(prefers-reduced-motion:reduce){
+  .brain,.shake,.confetti i{animation:none}
+  *{transition:none!important}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <button class="pill" id="langBtn" aria-label="Language">EN</button>
+    <div class="spacer"></div>
+    <span class="pill" id="starPill">⭐ 0</span>
+  </div>
+
+  <!-- HOME -->
+  <section id="home">
+    <div class="card hero">
+      <span class="brain" aria-hidden="true">🧠</span>
+      <h1 id="title">لعبة اختبار الذكاء</h1>
+      <p class="sub" id="subtitle"></p>
+      <button class="play" id="playBtn"></button>
+      <div class="stats">
+        <div class="stat"><b id="stLevels">700</b><span id="stLevelsL"></span></div>
+        <div class="stat"><b id="stDone">0</b><span id="stDoneL"></span></div>
+        <div class="stat"><b id="stStars">0</b><span id="stStarsL"></span></div>
+      </div>
+    </div>
+    <h2 id="chaptersTitle"></h2>
+    <div class="chapters" id="chapters"></div>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <!-- GAME -->
+  <section id="game" class="hidden">
+    <div class="ghead">
+      <button class="iconbtn" id="backBtn" aria-label="Back">⬅️</button>
+      <span class="lvlname" id="lvlName"></span>
+      <div class="spacer"></div>
+      <span class="pill" id="tryPill"></span>
+    </div>
+    <div class="bar"><i id="barFill"></i></div>
+    <div class="card">
+      <p class="q" id="qText"></p>
+      <p class="watch hidden" id="watchText"></p>
+      <div class="scene hidden" id="scene"></div>
+      <div id="board"></div>
+      <div class="feedback" id="feedback" role="status"></div>
+      <div class="actions">
+        <button class="hintbtn" id="hintBtn"></button>
+        <button class="nextbtn hidden" id="nextBtn"></button>
+      </div>
+    </div>
+  </section>
+</div>
+<div class="confetti hidden" id="confetti" aria-hidden="true"></div>
+
+<script>
+"use strict";
+const b = (ar, en) => ({ ar, en });
+const e = (s) => ({ ar: s, en: s });
+function choice(qar, qen, options, answer, har, hen, war, wen, scene) {
+    return { kind: "choice", q: b(qar, qen), options, answer, hint: b(har, hen), why: b(war, wen), scene };
+}
+function tap(qar, qen, items, answer, har, hen, war, wen) {
+    return { kind: "tap", q: b(qar, qen), items, answer, hint: b(har, hen), why: b(war, wen) };
+}
+function count(qar, qen, scene, options, answer, har, hen, war, wen) {
+    return { kind: "count", q: b(qar, qen), scene, options: options.map((n) => e(String(n))), answer, hint: b(har, hen), why: b(war, wen) };
+}
+function order(qar, qen, items, sequence, har, hen, war, wen) {
+    return { kind: "order", q: b(qar, qen), items, sequence, hint: b(har, hen), why: b(war, wen) };
+}
+function memory(items, sequence, har, hen) {
+    return {
+        kind: "memory",
+        q: b("احفظ الترتيب… وبعدين دوس بنفس الترتيب!", "Memorize the order… then tap in the same order!"),
+        items, sequence, hint: b(har, hen),
+        why: b("ذاكرة قوية! كرر الترتيب في دماغك بصوت عالي.", "Strong memory! Repeat the order out loud in your head."),
+    };
+}
+function drag(qar, qen, dragItem, targets, answer, har, hen, war, wen) {
+    return { kind: "drag", q: b(qar, qen), dragItem, items: targets, answer, hint: b(har, hen), why: b(war, wen) };
+}
+/* ------------------------------------------------------------------ */
+/* 700 generated levels for ages 11+. Difficulty stage s rises every  */
+/* 5 levels (s = floor((level-1)/5)): bigger numbers, more options,  */
+/* longer/faster memory sequences, bigger grids, new puzzle types.    */
+/* Deterministic per level number, so progress always matches.        */
+/* ------------------------------------------------------------------ */
+const TOTAL_LEVELS = 700;
+function mulberry32(seed) {
+    let a = seed >>> 0;
+    return () => {
+        a = (a + 0x6d2b79f5) >>> 0;
+        let t = a;
+        t = Math.imul(t ^ (t >>> 15), t | 1);
+        t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+}
+const ri = (rng, min, max) => min + Math.floor(rng() * (max - min + 1));
+function pick(rng, arr) { return arr[Math.floor(rng() * arr.length)] ?? arr[0]; }
+function shuffled(rng, arr) {
+    const out = [...arr];
+    for (let i = out.length - 1; i > 0; i--) {
+        const j = Math.floor(rng() * (i + 1));
+        const tmp = out[i]; out[i] = out[j]; out[j] = tmp;
+    }
+    return out;
+}
+const sample = (rng, arr, n) => shuffled(rng, arr).slice(0, n);
+const cap = (s, m) => Math.min(s, m);
+const optCount = (s) => (s >= 14 ? 6 : s >= 5 ? 5 : 4);
+const fmtNum = (n) => String(parseFloat(Number(n).toFixed(2)));
+function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { const t = a % b; a = b; b = t; } return a || 1; }
+const lcm = (a, b) => (a * b) / gcd(a, b);
+function fracStr(n, d) { const g = gcd(n, d); n /= g; d /= g; return d === 1 ? String(n) : n + "/" + d; }
+function isPrime(n) {
+    if (n < 2) return false;
+    for (let i = 2; i * i <= n; i++) if (n % i === 0) return false;
+    return true;
+}
+const PRIMES = [];
+for (let i = 2; i < 600; i++) if (isPrime(i)) PRIMES.push(i);
+
+/** Numeric options with plausible (close / common-mistake) distractors. */
+function makeOptions(rng, correct, distractors, nOpt) {
+    const vals = [correct];
+    for (const v of shuffled(rng, distractors || [])) {
+        if (vals.length >= nOpt) break;
+        if (Number.isFinite(v) && v !== correct && !vals.includes(v) && (correct < 0 || v >= 0)) vals.push(v);
+    }
+    const deltas = [1, -1, 2, -2, 3, -3, 5, -5, 10, -10, 20, -20];
+    let i = 0;
+    while (vals.length < nOpt && i < 60) {
+        const v = correct + deltas[i % deltas.length] * (1 + Math.floor(i / deltas.length));
+        i++;
+        if (!vals.includes(v) && (correct < 0 || v >= 0)) vals.push(v);
+    }
+    const shown = shuffled(rng, vals);
+    return { options: shown.map((v) => e(fmtNum(v))), answer: shown.indexOf(correct) };
+}
+function choiceNum(rng, qar, qen, correct, distractors, har, hen, war, wen, nOpt) {
+    const o = makeOptions(rng, correct, distractors, nOpt || 4);
+    return choice(qar, qen, o.options, o.answer, har, hen, war, wen);
+}
+/** Fraction-answer choice; distractors are [num, den] pairs, value-checked. */
+function fracChoice(rng, qar, qen, n, d, candidates, har, hen, war, wen, nOpt) {
+    const g = gcd(n, d); const correct = [n / g, d / g];
+    const vals = [correct];
+    const sameVal = (a, c) => a[0] * c[1] === c[0] * a[1];
+    for (const cand of shuffled(rng, candidates || [])) {
+        if (vals.length >= (nOpt || 4)) break;
+        if (!cand || cand[0] <= 0 || cand[1] <= 0 || cand[0] > cand[1]) continue;
+        const gg = gcd(cand[0], cand[1]); const simp = [cand[0] / gg, cand[1] / gg];
+        if (!vals.some((v) => sameVal(v, simp))) vals.push(simp);
+    }
+    let k = 1;
+    while (vals.length < (nOpt || 4) && k < 40) {
+        const cand = [correct[0] + k, correct[1] + k + 1];
+        const gg = gcd(cand[0], cand[1]); const simp = [cand[0] / gg, cand[1] / gg];
+        if (cand[0] <= cand[1] && !vals.some((v) => sameVal(v, simp))) vals.push(simp);
+        k++;
+    }
+    const shown = shuffled(rng, vals);
+    return choice(qar, qen, shown.map((v) => e(fracStr(v[0], v[1]))),
+        shown.findIndex((v) => sameVal(v, correct)), har, hen, war, wen);
+}
+
+const NAMES = [
+    ["أحمد", "Ahmed", "m"], ["سارة", "Sara", "f"], ["يوسف", "Youssef", "m"], ["مريم", "Mariam", "f"],
+    ["عمر", "Omar", "m"], ["نور", "Nour", "f"], ["كريم", "Karim", "m"], ["ليلى", "Laila", "f"],
+    ["حسن", "Hassan", "m"], ["فاطمة", "Fatma", "f"], ["زياد", "Ziad", "m"], ["هبة", "Heba", "f"],
+];
+const WEEKDAYS = [
+    ["الأحد", "Sunday"], ["الاثنين", "Monday"], ["الثلاثاء", "Tuesday"],
+    ["الأربعاء", "Wednesday"], ["الخميس", "Thursday"], ["الجمعة", "Friday"], ["السبت", "Saturday"],
+];
+
+const RIDDLES = [
+    choice("5 ماكينات بتصنع 5 قطع في 5 دقايق. 100 ماكينة تصنع 100 قطعة في كام دقيقة؟",
+        "5 machines make 5 parts in 5 minutes. How long do 100 machines need for 100 parts?",
+        [e("5"), e("20"), e("50"), e("100")], 0,
+        "كل ماكينة بتعمل قطعة واحدة في قد إيه؟", "How long does one machine need for one part?",
+        "كل ماكينة بتعمل قطعة في 5 دقايق، فالـ100 ماكينة يعملوا 100 قطعة في 5 دقايق برضه.",
+        "Each machine makes one part in 5 minutes, so 100 machines make 100 parts in 5 minutes."),
+    choice("مضرب وكورة تمنهم مع بعض 110 جنيه، والمضرب أغلى من الكورة بـ100 جنيه. الكورة بكام؟",
+        "A bat and ball cost 110 EGP together. The bat costs 100 more than the ball. How much is the ball?",
+        [e("5"), e("10"), e("15"), e("20")], 0,
+        "لو الكورة بـ10، المضرب يبقى 110 والمجموع 120. جرّب أصغر.", "If the ball were 10, the bat would be 110 and the total 120. Try smaller.",
+        "الكورة 5 والمضرب 105، المجموع 110 والفرق 100.", "Ball 5, bat 105: total 110, difference 100."),
+    choice("زنبقة في بحيرة بتتضاعف كل يوم، وغطت البحيرة كلها في 48 يوم. غطت نص البحيرة في اليوم الكام؟",
+        "A lily doubles every day and covers the whole lake in 48 days. On which day did it cover half?",
+        [e("24"), e("46"), e("47"), e("48")], 2,
+        "قبل ما تغطي الكل بيوم، كانت قد إيه؟", "The day before full coverage, how much was covered?",
+        "في اليوم 47 كانت مغطية النص، وتاني يوم اتضاعفت وغطت الكل.", "On day 47 it covered half; doubling made it full on day 48."),
+    choice("في سباق جري، تجاوزت اللي في المركز التاني. بقى مركزك الكام؟",
+        "In a race, you overtake the runner in second place. What place are you in now?",
+        [b("الأول", "First"), b("التاني", "Second"), b("التالت", "Third"), b("الأخير", "Last")], 1,
+        "انت خدت مكان اللي تجاوزته بالظبط.", "You took exactly that runner's place.",
+        "بقيت التاني، لأن الأول لسه قدامك.", "You're second — first place is still ahead of you."),
+    choice("عندك 8 كرات شكلهم زي بعض، واحدة بس أتقل. بميزان كفتين، أقل عدد وزنات تعرف بيها الكرة التقيلة؟",
+        "8 identical balls, one is heavier. With a balance scale, what is the fewest weighings to find it?",
+        [e("1"), e("2"), e("3"), e("4")], 1,
+        "قسّمهم 3 و3 و2.", "Split them 3, 3 and 2.",
+        "اوزّن 3 قصاد 3: لو اتوازنوا التقيلة في الاتنين اللي بره، ولو مالت كفة فهي في التلاتة دول. وزنة كمان تحسمها.",
+        "Weigh 3 vs 3, then one more weighing narrows it to the heavy ball."),
+    choice("ساعة حائط بتدق 6 دقات في 5 ثواني. تدق 12 دقة في كام ثانية؟",
+        "A clock strikes 6 in 5 seconds. How long does it take to strike 12?",
+        [e("10"), e("11"), e("12"), e("6")], 1,
+        "عدّ الفواصل بين الدقات مش الدقات نفسها.", "Count the gaps between strikes, not the strikes.",
+        "6 دقات بينهم 5 فواصل، و12 دقة بينهم 11 فاصل، يبقى 11 ثانية.", "6 strikes have 5 gaps; 12 strikes have 11 gaps, so 11 seconds."),
+    choice("راجل بيبص لصورة وبيقول: «معنديش إخوات، لكن والد الراجل اللي في الصورة هو ابن والدي». مين اللي في الصورة؟",
+        "A man looks at a photo: “I have no brothers or sisters, but this man's father is my father's son.” Who is in the photo?",
+        [b("ابنه", "His son"), b("أخوه", "His brother"), b("والده", "His father"), b("هو نفسه", "Himself")], 0,
+        "«ابن والدي» وهو معندوش إخوات… يبقى مين؟", "“My father's son”, with no siblings… who is that?",
+        "ابن والده هو نفسه، يبقى والد اللي في الصورة هو الراجل، فاللي في الصورة ابنه.",
+        "His father's son is himself, so he is the father of the man in the photo — it's his son."),
+    choice("كم مرة تقدر تطرح 5 من 25؟", "How many times can you subtract 5 from 25?",
+        [e("1"), e("4"), e("5"), e("0")], 0,
+        "بعد أول مرة، الرقم مبقاش 25.", "After the first time, the number is no longer 25.",
+        "مرة واحدة بس، لأن بعدها بتطرح من 20 مش من 25.", "Only once — after that you're subtracting from 20."),
+    choice("قطار كهربائي ماشي ناحية الجنوب والهوا جاي من الشمال. الدخان يروح لأي اتجاه؟",
+        "An electric train heads south, wind from the north. Which way does the smoke blow?",
+        [b("الشمال", "North"), b("الجنوب", "South"), b("الشرق", "East"), b("مفيش دخان", "There is no smoke")], 3,
+        "ركّز في نوع القطار.", "Focus on the type of train.",
+        "القطار الكهربائي مبيطلعش دخان أصلًا!", "An electric train produces no smoke!"),
+    choice("الدكتور كتبلك 3 أقراص، تاخد قرص كل نص ساعة. تخلصهم بعد قد إيه من أول قرص؟",
+        "You must take 3 pills, one every half hour. How long after the first pill do you finish?",
+        [b("نص ساعة", "Half an hour"), b("ساعة", "One hour"), b("ساعة ونص", "An hour and a half"), b("ساعتين", "Two hours")], 1,
+        "أول قرص بتاخده دلوقتي على طول.", "You take the first pill right now.",
+        "أقراص عند 0 و30 و60 دقيقة، يبقى تخلص بعد ساعة.", "Pills at 0, 30 and 60 minutes — done after one hour."),
+    choice("إيه الكلمة اللي كل ما تنطقها تكسرها؟", "What do you break the moment you say its name?",
+        [b("الصمت", "Silence"), b("الزجاج", "Glass"), b("الوعد", "A promise"), b("الرقم القياسي", "A record")], 0,
+        "هي عكس الكلام.", "It's the opposite of talking.",
+        "أول ما تقول «الصمت» بتكون كسرته!", "The moment you say “silence”, you've broken it!"),
+    choice("له مدن من غير بيوت، وغابات من غير شجر، وأنهار من غير مية… إيه هو؟",
+        "It has cities without houses, forests without trees and rivers without water. What is it?",
+        [b("الخريطة", "A map"), b("الحلم", "A dream"), b("الكتاب", "A book"), b("اللوحة", "A painting")], 0,
+        "بتشوفه على الحيطة في فصل الجغرافيا.", "You see it on the wall in geography class.",
+        "الخريطة!", "A map!"),
+    choice("يمشي على أربع في الصبح، وعلى اتنين في الظهر، وعلى تلاتة في الليل… مين هو؟",
+        "It walks on four in the morning, two at noon and three in the evening. What is it?",
+        [b("الإنسان", "A human"), b("الأسد", "A lion"), b("الطفل", "A baby"), b("القرد", "A monkey")], 0,
+        "الصبح والظهر والليل يعني مراحل العمر.", "Morning, noon and evening mean stages of life.",
+        "الإنسان: بيحبي وهو صغير، يمشي على رجلين، ويتسند على عصاية وهو كبير.",
+        "A human: crawls as a baby, walks on two legs, then uses a cane in old age."),
+    choice("تاكل منه لكنه ميتاكلش… إيه هو؟", "You eat from it, but it is never eaten. What is it?",
+        [b("الطبق", "A plate"), b("الملعقة", "A spoon"), b("الخبز", "Bread"), b("التفاحة", "An apple")], 0,
+        "الأكل بيتحط عليه.", "Food is served on it.",
+        "الطبق!", "A plate!"),
+    choice("بيت من غير أبواب ولا شبابيك… إيه هو؟", "A “house” with no doors and no windows — in Arabic, what is it?",
+        [b("بيت الشعر", "A verse of poetry"), b("الخيمة", "A tent"), b("الكهف", "A cave"), b("القصر", "A palace")], 0,
+        "الشعراء بيكتبوه.", "Poets write it.",
+        "بيت الشعر!", "A verse of poetry — “bayt” means both house and verse!"),
+    choice("3 مفاتيح بره أوضة مقفولة، واحد بس بيشغّل لمبة جوه، وتقدر تدخل مرة واحدة. تعرف المفتاح الصح إزاي؟",
+        "3 switches outside a closed room, one controls a bulb inside, and you may enter only once. How do you find the right switch?",
+        [b("أشغّل واحد شوية وأطفيه، وأشغّل التاني وأدخل: المنوّرة أو الدافية أو الباردة تحسمها",
+           "Turn one on for a while, switch it off, turn on another, then enter: lit, warm or cold tells all"),
+         b("أشغّل التلاتة وأدخل", "Turn all three on and enter"),
+         b("أجرّب مفتاح واحد وأخمّن", "Try one switch and guess"),
+         b("أخبط على الباب وأسمع", "Knock and listen")], 0,
+        "اللمبة مش بس بتنوّر، دي بتسخن كمان.", "A bulb doesn't only light up — it also gets warm.",
+        "المنوّرة من المفتاح الشغال، والدافية من اللي كان شغال واتطفى، والباردة من اللي مجربتوش.",
+        "Lit = the switch that's on, warm = the one you turned off, cold = the untouched one."),
+    choice("أب عمره 36 سنة وابنه 6 سنين. بعد كام سنة يبقى عمر الأب ضعف عمر ابنه؟",
+        "A father is 36 and his son is 6. In how many years will the father be twice as old as his son?",
+        [e("12"), e("18"), e("24"), e("30")], 2,
+        "الفرق بينهم ثابت 30 سنة دايمًا.", "The gap between them stays 30 years forever.",
+        "بعد 24 سنة: الأب 60 والابن 30، الضعف بالظبط.", "In 24 years: father 60, son 30 — exactly double."),
+    choice("راجل اشترى حصان بـ60، باعه بـ70، اشتراه تاني بـ80، وباعه بـ90. كسب كام؟",
+        "A man buys a horse for 60, sells it for 70, buys it back for 80 and sells it for 90. How much did he profit?",
+        [e("10"), e("20"), e("30"), e("0")], 1,
+        "احسب كل صفقة لوحدها.", "Work out each deal separately.",
+        "كسب 10 في الأولى و10 في التانية، المجموع 20.", "He made 10 on each deal — 20 in total."),
+    choice("لو امبارح كان هو بكره، كان النهاردة هيبقى يوم الجمعة. النهاردة إيه فعلًا؟",
+        "If yesterday were tomorrow, today would be Friday. What day is it really today?",
+        [b("الأحد", "Sunday"), b("الاثنين", "Monday"), b("الخميس", "Thursday"), b("السبت", "Saturday")], 0,
+        "امبارح الحقيقي لو بقى بكره، يبقى احنا اتحركنا يومين لقدام.", "If real yesterday became tomorrow, we've shifted two days forward.",
+        "اليوم الافتراضي الجمعة، والحقيقي بعده بيومين: الأحد.", "The imagined day is Friday; the real day is two days later: Sunday."),
+];
+
+/* ---------------- choice puzzles ---------------- */
+function genSequence(rng, s) {
+    const maxSub = s < 2 ? 4 : s < 7 ? 5 : 6;
+    const sub = ri(rng, 0, maxSub);
+    let seq, next, har, hen, war, wen;
+    if (sub === 0) { // arithmetic, sometimes descending
+        const step = ri(rng, 4, 9 + cap(s, 30)) * (s >= 6 && rng() < 0.35 ? -1 : 1);
+        const start = step > 0 ? ri(rng, 3, 30 + cap(s, 40) * 2) : ri(rng, 80, 120 + cap(s, 40) * 3);
+        seq = [0, 1, 2, 3].map((i) => start + i * step);
+        next = start + 4 * step;
+        har = "بص على الفرق بين كل رقم واللي بعده."; hen = "Look at the difference between consecutive numbers.";
+        war = `كل مرة ${step > 0 ? "بنزود" : "بننقص"} ${Math.abs(step)}، يبقى اللي جاي ${next}.`;
+        wen = `Each step ${step > 0 ? "adds" : "subtracts"} ${Math.abs(step)}, so next is ${next}.`;
+    } else if (sub === 1) { // geometric
+        const ratio = rng() < 0.7 ? 2 : 3;
+        const start = ri(rng, 2, ratio === 2 ? 9 + cap(s, 20) : 5);
+        seq = [0, 1, 2, 3].map((i) => start * Math.pow(ratio, i));
+        next = start * Math.pow(ratio, 4);
+        har = "كل رقم علاقته باللي قبله إيه؟ ضرب ولا جمع؟"; hen = "How does each number relate to the previous one — adding or multiplying?";
+        war = `كل مرة بنضرب في ${ratio}، يبقى ${next}.`; wen = `Multiply by ${ratio} each time: ${next}.`;
+    } else if (sub === 2) { // quadratic n^2 + a*n + b
+        const a = ri(rng, 0, 3 + cap(s, 12)), bb = ri(rng, 0, 10 + cap(s, 30));
+        const f = (n) => n * n + a * n + bb;
+        seq = [1, 2, 3, 4].map(f); next = f(5);
+        har = "الفروق نفسها بتكبر بنمط ثابت. احسب الفروق الأول."; hen = "The differences themselves grow in a pattern. Compute them first.";
+        war = `الفروق بتزيد بـ2 كل مرة، فيبقى اللي جاي ${next}.`; wen = `The gaps grow by 2 each time, so next is ${next}.`;
+    } else if (sub === 3) { // fibonacci-like
+        let x = ri(rng, 2, 8 + cap(s, 20)), y = ri(rng, 3, 12 + cap(s, 25));
+        seq = [x, y];
+        for (let i = 0; i < 3; i++) { const z = x + y; seq.push(z); x = y; y = z; }
+        next = seq[4]; seq = seq.slice(0, 4);
+        har = "جرّب تجمع رقمين ورا بعض."; hen = "Try adding two neighbouring numbers.";
+        war = `كل رقم هو مجموع الرقمين اللي قبله، يبقى ${next}.`; wen = `Each number is the sum of the previous two: ${next}.`;
+    } else if (sub === 4) { // alternating +a, x2
+        const a = ri(rng, 3, 8 + cap(s, 20));
+        let v = ri(rng, 2, 10 + cap(s, 15));
+        seq = [v];
+        for (let i = 0; i < 4; i++) { v = i % 2 === 0 ? v + a : v * 2; seq.push(v); }
+        next = seq[4]; seq = seq.slice(0, 4);
+        har = "العمليات بتتبدّل: مرة جمع ومرة ضرب."; hen = "The operations alternate: add, then multiply.";
+        war = `بنبدّل بين +${a} والضرب في 2، يبقى اللي جاي ${next}.`; wen = `Alternating +${a} and ×2 gives ${next}.`;
+    } else if (sub === 5) { // multiply-add x*m + c
+        const m = 2, c = ri(rng, 1, 5 + cap(s, 15));
+        let v = ri(rng, 1, 6 + cap(s, 10));
+        seq = [v];
+        for (let i = 0; i < 4; i++) { v = v * m + c; seq.push(v); }
+        next = seq[4]; seq = seq.slice(0, 4);
+        har = "كل رقم بييجي من اللي قبله بعمليتين: ضرب وبعدين جمع."; hen = "Each number comes from the previous one in two steps: multiply, then add.";
+        war = `كل مرة ×2 وبعدين +${c}، يبقى ${next}.`; wen = `Each step is ×2 then +${c}: ${next}.`;
+    } else { // primes
+        const off = ri(rng, 2, 10 + cap(s, 25));
+        seq = PRIMES.slice(off, off + 4); next = PRIMES[off + 4];
+        har = "الأرقام دي مبتقبلش القسمة غير على نفسها وعلى 1."; hen = "These numbers divide only by themselves and 1.";
+        war = `دي أعداد أولية ورا بعض، واللي جاي ${next}.`; wen = `Consecutive prime numbers — next is ${next}.`;
+    }
+    const last = seq[seq.length - 1];
+    return choiceNum(rng,
+        `قفل سري 🔐 أرقامه ماشية بنمط: ${seq.join("، ")}، ؟ الرقم اللي يفتح القفل كام؟`, `A secret lock 🔐 follows a pattern: ${seq.join(", ")}, ? What number opens it?`,
+        next, [next + 1, next - 1, next + 2, next - 2, last + (last - seq[seq.length - 2]), next + 10, next - 10],
+        har, hen, war, wen, optCount(s));
+}
+
+function genEquation(rng, s) {
+    const x = ri(rng, 4 + cap(s, 20), 14 + cap(s, 40) * 2);
+    const sub = ri(rng, 0, s < 3 ? 0 : s < 8 ? 2 : 4);
+    let qar, qen, war, wen, distract = [x + 1, x - 1, x + 2, x - 2, x + 5];
+    if (sub === 0) {
+        const a = ri(rng, 3, 6 + cap(s, 14)), bb = ri(rng, 3, 20 + cap(s, 40));
+        qar = `صندوق سري 🔐 فيه رقم: لو ضربته في ${a} وزودت ${bb} يطلع ${a * x + bb}. الرقم اللي في الصندوق كام؟`;
+        qen = `A secret box 🔐 holds a number: multiply it by ${a} and add ${bb} to get ${a * x + bb}. What is the number?`;
+        war = `نعكس العمليات: نطرح ${bb} ونقسم على ${a}، يبقى الرقم ${x}.`;
+        wen = `Undo the steps: subtract ${bb} and divide by ${a}: the number is ${x}.`;
+    } else if (sub === 1) {
+        const a = ri(rng, 2, 5 + cap(s, 10)), bb = ri(rng, 2, 12 + cap(s, 25));
+        qar = `رقم سري 🔐: لو زودت عليه ${bb} وبعدين ضربت الناتج في ${a} يطلع ${a * (x + bb)}. الرقم كام؟`;
+        qen = `A secret number 🔐: add ${bb}, then multiply the result by ${a} to get ${a * (x + bb)}. What is the number?`;
+        war = `نعكس: نقسم على ${a} يبقى ${x + bb}، نطرح ${bb} يبقى الرقم ${x}.`;
+        wen = `Undo it: divide by ${a} to get ${x + bb}, subtract ${bb}: the number is ${x}.`;
+    } else if (sub === 2) {
+        const a = ri(rng, 2, 6 + cap(s, 10)), bb = ri(rng, 2, 15 + cap(s, 30));
+        const xx = a * ri(rng, 3, 10 + cap(s, 20));
+        qar = `رقم سري 🔐: لو قسمته على ${a} وزودت ${bb} يطلع ${xx / a + bb}. الرقم كام؟`;
+        qen = `A secret number 🔐: divide it by ${a} and add ${bb} to get ${xx / a + bb}. What is the number?`;
+        war = `الرقم ÷ ${a} = ${xx / a}، يبقى الرقم ${xx}.`;
+        wen = `The number ÷ ${a} = ${xx / a}, so the number is ${xx}.`;
+        return choiceNum(rng, qar, qen, xx, [xx + a, xx - a, xx + 1, xx - 1, xx / a],
+            "اعكس العمليات من الآخر للأول.", "Undo the operations from last to first.", war, wen, optCount(s));
+    } else if (sub === 3) {
+        const a = ri(rng, 5, 9 + cap(s, 12)), d = ri(rng, 2, a - 2), bb = ri(rng, 2, 25 + cap(s, 40));
+        const ee = (a - d) * x + bb;
+        qar = `ميزان متوازن ⚖️: كفة فيها ${a} أكياس مجهولة الوزن و${bb} كيلو، وكفة تانية فيها ${d} أكياس زيهم و${ee} كيلو. الكيس الواحد كام كيلو؟`;
+        qen = `A balanced scale ⚖️: one side holds ${a} identical mystery bags plus ${bb} kg; the other holds ${d} of the same bags plus ${ee} kg. How heavy is one bag?`;
+        war = `نشيل ${d} أكياس من الكفتين: يفضل ${a - d} أكياس قصاد ${(a - d) * x} كيلو، يبقى الكيس ${x} كيلو.`;
+        wen = `Remove ${d} bags from both sides: ${a - d} bags balance ${(a - d) * x} kg, so one bag is ${x} kg.`;
+    } else {
+        const a = ri(rng, 2, 7 + cap(s, 10)), bb = ri(rng, 3, 18 + cap(s, 30));
+        qar = `رقم سري 🔐: لو ضربته في ${a} وطرحت ${bb} يطلع ${a * x - bb}. الرقم كام؟`;
+        qen = `A secret number 🔐: multiply it by ${a} and subtract ${bb} to get ${a * x - bb}. What is the number?`;
+        war = `نعكس: نزود ${bb} ونقسم على ${a}، يبقى الرقم ${x}.`;
+        wen = `Undo it: add ${bb} and divide by ${a}: the number is ${x}.`;
+    }
+    return choiceNum(rng, qar, qen, x, distract,
+        "اعكس العمليات خطوة خطوة من الآخر للأول عشان توصل للرقم السري.", "Undo the operations step by step, from last to first, to reach the secret number.",
+        war, wen, optCount(s));
+}
+
+function genPercent(rng, s) {
+    const sub = ri(rng, 0, s < 2 ? 2 : s < 6 ? 4 : 5);
+    if (sub === 0) {
+        const p = pick(rng, [15, 20, 25, 30, 35, 40, 45, 60, 75, 80]);
+        const unit = ri(rng, 2, 9 + cap(s, 20));
+        const n = unit * 20, ans = (n * p) / 100;
+        return choiceNum(rng, `فصل فيه ${n} طالب، و${p}% منهم بيحبوا الكورة ⚽. كام طالب بيحب الكورة؟`, `A class has ${n} students and ${p}% of them love football ⚽. How many students love football?`, ans,
+            [ans + unit, ans - unit, (n * (100 - p)) / 100, ans + 10, ans * 2],
+            `احسب 10% الأول (${n / 10}) وكبّرها.`, `Find 10% first (${n / 10}) and scale up.`,
+            `${p}% من ${n} = ${ans}.`, `${p}% of ${n} = ${ans}.`, optCount(s));
+    }
+    if (sub === 1 || sub === 2) {
+        const price = ri(rng, 4, 20 + cap(s, 40)) * 20;
+        const p = pick(rng, [10, 15, 20, 25, 30, 40, 50]);
+        const change = (price * p) / 100;
+        const ans = sub === 1 ? price - change : price + change;
+        return choiceNum(rng,
+            sub === 1 ? `حاجة تمنها ${price} جنيه وعليها خصم ${p}%. تدفع كام؟`
+                      : `حاجة تمنها ${price} جنيه وسعرها زاد ${p}%. بقى تمنها كام؟`,
+            sub === 1 ? `An item costs ${price} EGP with a ${p}% discount. What do you pay?`
+                      : `An item costs ${price} EGP and its price rises by ${p}%. What is the new price?`,
+            ans, [change, price - change === ans ? price + change : price - change, ans + 20, ans - 20, price],
+            `احسب قيمة الـ${p}% الأول وبعدين ${sub === 1 ? "اطرحها" : "زوّدها"}.`,
+            `Find ${p}% of the price first, then ${sub === 1 ? "subtract" : "add"} it.`,
+            `الـ${p}% من ${price} = ${change}، يبقى التمن ${ans} جنيه.`,
+            `${p}% of ${price} is ${change}, so the price is ${ans} EGP.`, optCount(s));
+    }
+    if (sub === 3) {
+        const a = ri(rng, 2, 5 + cap(s, 8)), bb = ri(rng, 2, 5 + cap(s, 8));
+        if (a === bb) return genPercent(rng, s);
+        const unit = ri(rng, 5, 25 + cap(s, 50));
+        const total = (a + bb) * unit;
+        const askDiff = s >= 4 && rng() < 0.5;
+        const ans = askDiff ? Math.abs(a - bb) * unit : Math.max(a, bb) * unit;
+        return choiceNum(rng,
+            `قسّمنا ${total} جنيه بين شخصين بنسبة ${a} : ${bb}. ${askDiff ? "الفرق بين نصيبهم كام؟" : "النصيب الأكبر كام؟"}`,
+            `${total} EGP is split between two people in the ratio ${a} : ${bb}. ${askDiff ? "What is the difference between their shares?" : "What is the larger share?"}`,
+            ans, [Math.min(a, bb) * unit, ans + unit, ans - unit, total / 2, unit],
+            `المجموع ${a + bb} أجزاء متساوية، قيمة الجزء الواحد كام؟`,
+            `The total is ${a + bb} equal parts — what is one part worth?`,
+            `قيمة الجزء ${unit} جنيه، يبقى المطلوب ${ans} جنيه.`,
+            `One part is ${unit} EGP, so the answer is ${ans} EGP.`, optCount(s));
+    }
+    if (sub === 4) {
+        const a = pick(rng, [2, 3, 4, 5]), bb = pick(rng, [2, 3, 4, 5]);
+        const amount = a * bb * ri(rng, 3, 10 + cap(s, 25));
+        const afterFirst = amount - amount / a;
+        const ans = afterFirst - afterFirst / bb;
+        return choiceNum(rng,
+            `معاك ${amount} جنيه. صرفت 1/${a} منهم، وبعدين صرفت 1/${bb} من اللي فاضل. فاضل معاك كام؟`,
+            `You have ${amount} EGP. You spend 1/${a} of it, then 1/${bb} of what remains. How much is left?`,
+            ans, [afterFirst, amount / a, ans + amount / (a * bb), ans - amount / (a * bb), amount - amount / a - amount / bb],
+            "الكسر التاني من اللي فاضل، مش من المبلغ الأصلي.", "The second fraction is of the remainder, not the original amount.",
+            `بعد أول مرة فاضل ${afterFirst}، وبعد التانية فاضل ${ans} جنيه.`,
+            `After the first spend ${afterFirst} remains; after the second, ${ans} EGP.`, optCount(s));
+    }
+    const p = pick(rng, [10, 20, 25, 50]);
+    const original = ri(rng, 4, 20 + cap(s, 40)) * 20;
+    const paid = original - (original * p) / 100;
+    return choiceNum(rng,
+        `بعد خصم ${p}% دفعت ${paid} جنيه. كان التمن الأصلي كام؟`,
+        `After a ${p}% discount you paid ${paid} EGP. What was the original price?`,
+        original, [paid + (paid * p) / 100, original + 20, original - 20, paid],
+        `اللي دفعته هو ${100 - p}% من الأصلي، مش الأصلي ناقص ${p}% من المدفوع.`,
+        `What you paid is ${100 - p}% of the original — don't just add ${p}% of the paid amount.`,
+        `الأصلي ${original} جنيه، وخصم ${p}% منه يخليه ${paid}.`,
+        `The original was ${original} EGP; ${p}% off gives ${paid}.`, optCount(s));
+}
+
+function genLogicOrder(rng, s) {
+    const n = s >= 16 ? 6 : s >= 6 ? 5 : 4;
+    const people = sample(rng, NAMES, n);
+    const ranked = shuffled(rng, people); // tallest -> shortest
+    const clues = [];
+    for (let i = 0; i < n - 1; i++) clues.push([ranked[i], ranked[i + 1]]);
+    const shownClues = shuffled(rng, clues);
+    const targetIdx = ri(rng, 1, n - 2);
+    const target = ranked[targetIdx];
+    const ordAr = target[2] === "f"
+        ? ["اللي وصلت الأولى 🏁", "اللي وصلت تاني واحدة", "اللي وصلت تالت واحدة", "اللي وصلت رابع واحدة", "اللي وصلت خامس واحدة"]
+        : ["اللي وصل الأول 🏁", "اللي وصل تاني واحد", "اللي وصل تالت واحد", "اللي وصل رابع واحد", "اللي وصل خامس واحد"];
+    const ordEn = ["who finished first 🏁", "who finished second", "who finished third", "who finished fourth", "who finished fifth"];
+    const clueAr = shownClues.map((c) => `${c[0][0]} ${c[0][2] === "f" ? "وصلت" : "وصل"} قبل ${c[1][0]}`).join("، ");
+    const clueEn = shownClues.map((c) => `${c[0][1]} finished before ${c[1][1]}`).join("; ");
+    const opts = shuffled(rng, people.map((p) => b(p[0], p[1])));
+    return choice(
+        `سباق جري 🏃: ${clueAr}. مين ${ordAr[targetIdx]}؟`,
+        `A running race 🏃: ${clueEn}. Who is ${ordEn[targetIdx]}?`,
+        opts, opts.findIndex((o) => o.ar === target[0]),
+        "رتّبهم على خط واحد من الأول للأخير باستخدام كل معلومة.",
+        "Line them up first to last using every clue.",
+        `ترتيب الوصول: ${ranked.map((p) => p[0]).join("، ")}.`,
+        `Finishing order: ${ranked.map((p) => p[1]).join(", ")}.`);
+}
+
+function genNumberProperty(rng, s) {
+    const sub = ri(rng, 0, 5);
+    const lo = 20 + cap(s, 40) * 3, hi = 90 + cap(s, 50) * 6;
+    let correct, distractors = [], qar, qen, har, hen, war, wen;
+    const fill = (test) => {
+        let guard = 0;
+        while (distractors.length < 8 && guard++ < 400) {
+            const v = ri(rng, lo, hi);
+            if (v !== correct && !distractors.includes(v) && !test(v)) distractors.push(v);
+        }
+    };
+    if (sub === 0) {
+        const pool = PRIMES.filter((p) => p >= lo && p <= hi);
+        correct = pick(rng, pool);
+        // tricky odd composites first
+        distractors = shuffled(rng, [91, 119, 121, 133, 143, 161, 187, 209, 221, 247, 253, 289].filter((v) => v >= lo - 20 && v <= hi + 60));
+        fill(isPrime);
+        qar = "قفل سري 🔐 بيفتح بعدد أولي بس. أي رقم يفتحه؟"; qen = "A secret lock 🔐 opens only with a prime number. Which number opens it?";
+        har = "الأولي مبيقبلش القسمة غير على نفسه وعلى 1. احذر الأعداد الفردية اللي بتتخدع فيها.";
+        hen = "A prime divides only by itself and 1. Beware odd numbers that look prime.";
+        war = `${correct} عدد أولي، والباقي كلهم ليهم قواسم تانية.`;
+        wen = `${correct} is prime; the rest all have other divisors.`;
+    } else if (sub === 1) {
+        const k = ri(rng, 6, 9 + cap(s, 8));
+        correct = k * ri(rng, 4, 12 + cap(s, 25));
+        fill((v) => v % k === 0);
+        qar = `قفل سري 🔐 بيفتح برقم يقبل القسمة على ${k}. أي رقم يفتحه؟`; qen = `A secret lock 🔐 opens with a number divisible by ${k}. Which number opens it?`;
+        har = `جرّب تقسم كل رقم على ${k} وشوف الباقي.`; hen = `Try dividing each number by ${k} and check the remainder.`;
+        war = `${correct} ÷ ${k} = ${correct / k} من غير باقي.`; wen = `${correct} ÷ ${k} = ${correct / k} exactly.`;
+    } else if (sub === 2) {
+        const root = ri(rng, 7, 14 + cap(s, 20));
+        correct = root * root;
+        distractors = [correct + root, correct - root, correct + 2 * root + 1, correct - 2 * root + 1, correct + 1, correct - 1]
+            .filter((v) => !Number.isInteger(Math.sqrt(v)));
+        qar = "قفل سري 🔐 بيفتح برقم هو مربع كامل. أي رقم يفتحه؟"; qen = "A secret lock 🔐 opens with a perfect square. Which number opens it?";
+        har = "المربع الكامل هو رقم مضروب في نفسه."; hen = "A perfect square is a number times itself.";
+        war = `${root} × ${root} = ${correct}.`; wen = `${root} × ${root} = ${correct}.`;
+    } else if (sub === 3) {
+        const a = ri(rng, 3, 6 + cap(s, 6));
+        let bb = ri(rng, 4, 8 + cap(s, 8));
+        if (bb === a) bb += 1;
+        correct = lcm(a, bb) * ri(rng, 2, 5 + cap(s, 12));
+        // distractors divisible by only one of them
+        let guard = 0;
+        while (distractors.length < 8 && guard++ < 400) {
+            const v = (rng() < 0.5 ? a : bb) * ri(rng, 3, 30 + cap(s, 40));
+            if (v !== correct && !distractors.includes(v) && !(v % a === 0 && v % bb === 0)) distractors.push(v);
+        }
+        qar = `قفل سري 🔐 بيفتح برقم يقبل القسمة على ${a} وعلى ${bb} مع بعض. أي رقم يفتحه؟`;
+        qen = `A secret lock 🔐 opens with a number divisible by both ${a} and ${bb}. Which number opens it?`;
+        har = "لازم الشرطين يتحققوا مع بعض، مش واحد بس."; hen = "Both conditions must hold, not just one.";
+        war = `${correct} يقبل القسمة على ${a} وعلى ${bb}.`; wen = `${correct} is divisible by both ${a} and ${bb}.`;
+    } else if (sub === 4) {
+        const p = pick(rng, PRIMES.slice(3, 12)), q = pick(rng, PRIMES.slice(4, 14));
+        const n = p * q * ri(rng, 2, 4 + cap(s, 8));
+        const factors = [];
+        for (let i = 2; i < n; i++) if (n % i === 0) factors.push(i);
+        correct = pick(rng, factors.filter((f) => f > 3));
+        let guard = 0;
+        while (distractors.length < 8 && guard++ < 400) {
+            const v = ri(rng, 4, Math.floor(n / 2));
+            if (v !== correct && !distractors.includes(v) && n % v !== 0) distractors.push(v);
+        }
+        qar = `عندك ${n} حلوى وعايز توزعها بالتساوي على صحابك من غير ما يفضل حاجة 🍬. أي رقم من دول ينفع يكون عدد الصحاب؟`; qen = `You have ${n} sweets to share equally among friends with none left over 🍬. Which of these could be the number of friends?`;
+        har = `العامل بيقسم ${n} من غير باقي.`; hen = `A factor divides ${n} with no remainder.`;
+        war = `${n} ÷ ${correct} = ${n / correct} بالظبط.`; wen = `${n} ÷ ${correct} = ${n / correct} exactly.`;
+    } else {
+        const a = ri(rng, 4, 9 + cap(s, 10));
+        let bb = ri(rng, 5, 12 + cap(s, 12));
+        if (bb === a) bb += 2;
+        correct = lcm(a, bb);
+        distractors = [a * bb, correct + a, correct + bb, correct * 2, Math.abs(a - bb) * 2, a + bb];
+        qar = `أوتوبيس بيعدي كل ${a} دقايق، وأوتوبيس تاني كل ${bb} دقايق، واتقابلوا دلوقتي 🚌. بعد كام دقيقة هيتقابلوا تاني؟`;
+        qen = `One bus comes every ${a} minutes and another every ${bb} minutes, and they just met 🚌. In how many minutes will they meet again?`;
+        har = "اكتب مضاعفات كل رقم لحد ما تلاقي أول رقم مشترك.";
+        hen = "List multiples of each number until you find the first one in common.";
+        war = `هيتقابلوا تاني بعد ${correct} دقيقة، أول وقت يناسب الاتنين.`;
+        wen = `They meet again after ${correct} minutes, the first time that suits both.`;
+    }
+    return choiceNum(rng, qar, qen, correct, distractors, har, hen, war, wen, optCount(s));
+}
+
+function genGeometry(rng, s) {
+    const sub = ri(rng, 0, s < 5 ? 3 : 5);
+    if (sub === 0) {
+        const a = ri(rng, 25, 80 + cap(s, 30)), bb = ri(rng, 25, 150 - a);
+        const ans = 180 - a - bb;
+        return choiceNum(rng, `قطعة بيتزا 🍕 على شكل مثلث، زاويتين فيها ${a}° و${bb}°. الزاوية التالتة كام درجة؟`,
+            `A triangular pizza slice 🍕 has angles of ${a}° and ${bb}°. What is the third angle?`,
+            ans, [ans + 10, ans - 10, ans + 20, 180 - a, 90],
+            "مجموع زوايا أي مثلث 180 درجة.", "The angles of any triangle sum to 180 degrees.",
+            `180 − ${a} − ${bb} = ${ans}°.`, `180 − ${a} − ${bb} = ${ans}°.`, optCount(s));
+    }
+    if (sub === 1) {
+        const w = ri(rng, 4, 15 + cap(s, 30)), h = ri(rng, 3, 14 + cap(s, 30));
+        if (rng() < 0.5) {
+            const per = 2 * (w + h);
+            return choiceNum(rng, `حديقة مستطيلة 🌿 سورها كله ${per} متر وطولها ${w} متر. عرضها كام متر؟`,
+                `A rectangular garden 🌿 has a ${per}-metre fence all around and is ${w} metres long. How wide is it?`,
+                h, [per - w, per / 2, h + 2, h - 2, w],
+                "المحيط = 2 × (الطول + العرض). اقسم على 2 الأول.", "Perimeter = 2 × (length + width). Halve it first.",
+                `نص السور ${per / 2}، نطرح الطول ${w} يبقى العرض ${h} متر.`,
+                `Half the fence is ${per / 2}; minus length ${w} gives width ${h} metres.`, optCount(s));
+        }
+        return choiceNum(rng, `سجادة مستطيلة طولها ${w} متر وعرضها ${h} متر. مساحتها كام متر مربع؟`,
+            `A rectangular carpet is ${w} metres by ${h} metres. What is its area in square metres?`,
+            w * h, [2 * (w + h), w * h + w, w * h - h, (w + 1) * h],
+            "المساحة = الطول × العرض، مش المحيط.", "Area = length × width, not the perimeter.",
+            `${w} × ${h} = ${w * h} متر مربع.`, `${w} × ${h} = ${w * h} square metres.`, optCount(s));
+    }
+    if (sub === 2) {
+        const side = ri(rng, 6, 16 + cap(s, 25));
+        return choiceNum(rng, `حديقة مربعة 🌿 مساحتها ${side * side} متر مربع. طول سورها كله كام متر؟`,
+            `A square garden 🌿 has an area of ${side * side} square metres. How long is the fence all around it?`,
+            4 * side, [side, 2 * side, side * side / 2, 4 * side + 4],
+            "هات طول الضلع الأول من المساحة، وبعدين المحيط.", "Find the side length from the area first, then the perimeter.",
+            `الضلع ${side} متر لأن ${side} × ${side} = ${side * side}، والسور 4 × ${side} = ${4 * side} متر.`,
+            `The side is ${side} metres, so the fence is 4 × ${side} = ${4 * side} metres.`, optCount(s));
+    }
+    if (sub === 3) {
+        const a = ri(rng, 60, 130), bb = ri(rng, 50, 120), c = ri(rng, 40, 330 - a - bb);
+        const ans = 360 - a - bb - c;
+        return choiceNum(rng, `بيتزا 🍕 اتقسمت 4 قطع من النص، زوايا 3 قطع ${a}° و${bb}° و${c}°. زاوية القطعة الرابعة كام؟`,
+            `A pizza 🍕 is cut into 4 slices from the centre. Three slices have angles ${a}°, ${bb}° and ${c}°. What is the fourth slice angle?`,
+            ans, [ans + 15, ans - 15, 180 - a, ans + 30],
+            "البيتزا كلها دايرة كاملة 360 درجة.", "The whole pizza is a full circle of 360 degrees.",
+            `360 − ${a} − ${bb} − ${c} = ${ans}°.`, `360 − ${a} − ${bb} − ${c} = ${ans}°.`, optCount(s));
+    }
+    if (sub === 4) {
+        const n = ri(rng, 5, 8 + cap(s, 6));
+        const namesAr = { 5: "خماسي", 6: "سداسي", 7: "سباعي", 8: "ثماني", 9: "تساعي", 10: "عشاري" };
+        const ans = (n - 2) * 180;
+        return choiceNum(rng, `لوحة على شكل ${namesAr[n] || "مضلع له " + n + " أضلاع"} 🖼️. مجموع زواياها الداخلية كام درجة؟`,
+            `A picture frame is shaped like a polygon with ${n} sides 🖼️. What is the sum of its interior angles?`,
+            ans, [n * 180, ans + 180, ans - 180, 360],
+            "قسّم المضلع لمثلثات من رأس واحد: عددها أقل من الأضلاع بـ2.",
+            "Split the polygon into triangles from one vertex: there are 2 fewer than the sides.",
+            `(${n} − 2) × 180 = ${ans}°.`, `(${n} − 2) × 180 = ${ans}°.`, optCount(s));
+    }
+    const a = ri(rng, 30, 80), bb = ri(rng, 25, 70);
+    return choiceNum(rng, `خيمة على شكل مثلث ⛺ زاويتين فيها ${a}° و${bb}°. الزاوية الخارجية عند الرأس التالت كام؟`,
+        `A triangular tent ⛺ has two interior angles of ${a}° and ${bb}°. What is the exterior angle at the third vertex?`,
+        a + bb, [180 - a - bb, Math.abs(a - bb), a + bb + 20, 180 - a],
+        "الزاوية الخارجية بتساوي مجموع الزاويتين الداخليتين البعيدتين عنها.",
+        "The exterior angle equals the sum of the two opposite interior angles.",
+        `${a} + ${bb} = ${a + bb}°.`, `${a} + ${bb} = ${a + bb}°.`, optCount(s));
+}
+
+function genCalendarTime(rng, s) {
+    if (s >= 2 && rng() < 0.45) {
+        const startH = ri(rng, 8, 19), startM = pick(rng, [0, 15, 20, 30, 40, 45, 50]);
+        const dur = ri(rng, 35, 95 + cap(s, 60));
+        const fmt = (mins) => Math.floor(mins / 60) + ":" + String(mins % 60).padStart(2, "0");
+        const start = startH * 60 + startM, end = start + dur;
+        const cand = [end, end + 15, end - 15, end + 30, end + 60, end - 30].filter((v, i, arr) => arr.indexOf(v) === i);
+        const shown = shuffled(rng, cand.slice(0, optCount(s)));
+        return choice(
+            `بدأت مذاكرة الساعة ${fmt(start)} وقعدت ${dur} دقيقة. خلصت الساعة كام؟`,
+            `You start studying at ${fmt(start)} and study for ${dur} minutes. When do you finish?`,
+            shown.map((v) => e(fmt(v))), shown.indexOf(end),
+            "حوّل الدقايق لساعات ودقايق الأول: كل 60 دقيقة ساعة.",
+            "Convert the minutes first: every 60 minutes is an hour.",
+            `${fmt(start)} + ${dur} دقيقة = ${fmt(end)}.`, `${fmt(start)} + ${dur} minutes = ${fmt(end)}.`);
+    }
+    const start = ri(rng, 0, 6);
+    let add = ri(rng, 9, 30 + cap(s, 50) * 2);
+    if (add % 7 === 0) add += 1;
+    const correct = (start + add) % 7;
+    const opts = shuffled(rng, sample(rng, WEEKDAYS.filter((_, i) => i !== correct), optCount(s) - 1)
+        .concat([WEEKDAYS[correct]]).map((w) => b(w[0], w[1])));
+    return choice(
+        `النهاردة ${WEEKDAYS[start][0]}. بعد ${add} يوم هيبقى يوم إيه؟`,
+        `Today is ${WEEKDAYS[start][1]}. What day will it be in ${add} days?`,
+        opts, opts.findIndex((o) => o.ar === WEEKDAYS[correct][0]),
+        "كل 7 أيام بنرجع لنفس اليوم. اقسم على 7 وبص على الباقي.",
+        "Every 7 days the weekday repeats. Divide by 7 and look at the remainder.",
+        `${add} يوم = ${Math.floor(add / 7)} أسابيع و${add % 7} أيام، يبقى ${WEEKDAYS[correct][0]}.`,
+        `${add} days = ${Math.floor(add / 7)} weeks and ${add % 7} days, so ${WEEKDAYS[correct][1]}.`);
+}
+
+
+function genProbability(rng, s) {
+    const sub = ri(rng, 0, s < 4 ? 1 : 3);
+    if (sub === 0) {
+        const red = ri(rng, 3, 9 + cap(s, 15)), blue = ri(rng, 2, 8 + cap(s, 12)), green = ri(rng, 1, 6 + cap(s, 10));
+        const total = red + blue + green;
+        return fracChoice(rng,
+            `كيس فيه ${red} كرات حمرا و${blue} زرقا و${green} خضرا. سحبت كرة من غير ما تبص. احتمال إنها حمرا كام؟`,
+            `A bag has ${red} red, ${blue} blue and ${green} green balls. You draw one blindly. What is the probability it is red?`,
+            red, total,
+            [[blue, total], [green, total], [red, total - red], [red + 1, total], [red - 1, total], [red, total + 1]],
+            "الاحتمال = عدد الحمرا ÷ العدد الكلي، وبسّط الكسر.",
+            "Probability = red balls ÷ total balls, then simplify.",
+            `${red}/${total} وتبسيطها ${fracStr(red, total)}.`,
+            `${red}/${total}, which simplifies to ${fracStr(red, total)}.`, optCount(s));
+    }
+    if (sub === 1) {
+        const sum = ri(rng, 4, 10);
+        const ways = 6 - Math.abs(7 - sum);
+        return fracChoice(rng,
+            `رميت نردين مع بعض. احتمال إن مجموعهم يبقى ${sum} كام؟`,
+            `You roll two dice. What is the probability their total is ${sum}?`,
+            ways, 36,
+            [[ways + 1, 36], [ways - 1, 36], [sum, 36], [1, 6], [ways, 12]],
+            "كل النتائج الممكنة 36. عدّ الطرق اللي مجموعها الرقم ده.",
+            "There are 36 possible outcomes. Count the pairs with this total.",
+            `فيه ${ways} طرق من 36، يبقى الاحتمال ${fracStr(ways, 36)}.`,
+            `There are ${ways} ways out of 36, so the probability is ${fracStr(ways, 36)}.`, optCount(s));
+    }
+    if (sub === 2) {
+        const n = ri(rng, 4, 6);
+        let fact = 1; for (let i = 2; i <= n; i++) fact *= i;
+        return choiceNum(rng, `عندك ${n} كتب مختلفة وعايز ترتبهم على رف. كام ترتيب مختلف ممكن؟`,
+            `You have ${n} different books to arrange on a shelf. How many different orders are possible?`,
+            fact, [fact / 2, fact * 2, n * n, fact - n],
+            `لأول مكان ${n} اختيارات، والتاني ${n - 1}… وكمل ضرب.`,
+            `${n} choices for the first spot, ${n - 1} for the second… keep multiplying.`,
+            `${Array.from({ length: n }, (_, i) => n - i).join(" × ")} = ${fact} ترتيب.`,
+            `${Array.from({ length: n }, (_, i) => n - i).join(" × ")} = ${fact} orders.`, optCount(s));
+    }
+    const n = ri(rng, 5, 9 + cap(s, 10));
+    const ans = (n * (n - 1)) / 2;
+    return choiceNum(rng, `فريق فيه ${n} لاعبين، وكل اتنين هيتصافحوا مرة واحدة. كام مصافحة هتحصل؟`,
+        `A team has ${n} players and every pair shakes hands once. How many handshakes happen?`,
+        ans, [n * (n - 1), ans + n, ans - n, n * 2],
+        "كل لاعب بيصافح كل اللي غيره، بس كل مصافحة اتحسبت مرتين.",
+        "Each player shakes hands with everyone else, but each handshake gets counted twice.",
+        `${n} × ${n - 1} ÷ 2 = ${ans} مصافحة.`, `${n} × ${n - 1} ÷ 2 = ${ans} handshakes.`, optCount(s));
+}
+
+
+function genMissingPattern(rng, s) {
+    const templates = [
+        { f: (x, y) => x * y + x, ar: "الأول × التاني + الأول", en: "first × second + first" },
+        { f: (x, y) => x * y - y, ar: "الأول × التاني − التاني", en: "first × second − second" },
+        { f: (x, y) => x * x + y, ar: "مربع الأول + التاني", en: "square of the first + second" },
+        { f: (x, y) => (x + y) * (x - y), ar: "(الأول + التاني) × (الأول − التاني)", en: "(first + second) × (first − second)" },
+        { f: (x, y) => x * x - y * y, ar: "مربع الأول − مربع التاني", en: "square of the first − square of the second" },
+        { f: (x, y) => (x + y) * y - x, ar: "(الأول + التاني) × التاني − الأول", en: "(first + second) × second − first" },
+    ];
+    const t = templates[ri(rng, 0, s < 4 ? 2 : templates.length - 1)];
+    const pair = () => {
+        const x = ri(rng, 4, 8 + cap(s, 12));
+        const y = ri(rng, 2, Math.min(x - 1, 3 + cap(s, 8)));
+        return [x, y];
+    };
+    const [a, bb] = pair(), [c, d] = pair(), [e1, f1] = pair();
+    const ans = t.f(e1, f1);
+    return choiceNum(rng,
+        `نفس القاعدة في كل سطر:\n${a} ○ ${bb} = ${t.f(a, bb)}\n${c} ○ ${d} = ${t.f(c, d)}\n${e1} ○ ${f1} = ؟`,
+        `The same rule works on every line:\n${a} ○ ${bb} = ${t.f(a, bb)}\n${c} ○ ${d} = ${t.f(c, d)}\n${e1} ○ ${f1} = ?`,
+        ans, [e1 * f1, e1 + f1, ans + e1, ans - f1, ans + 10],
+        "جرّب عمليات على الرقمين لحد ما توصل لنتيجة السطر الأول، وبعدين اختبرها على التاني.",
+        "Try operations on the two numbers until you match line one, then test on line two.",
+        `القاعدة: ${t.ar}، يبقى الناتج ${ans}.`,
+        `The rule is ${t.en}, giving ${ans}.`, optCount(s));
+}
+
+/* ------------------------------------------------------------------ */
+/* Trick riddles, deduction (who did it?), patterns and math told as  */
+/* a puzzle story — not bare school maths.                            */
+/* ------------------------------------------------------------------ */
+const TRICK_RIDDLES = [
+    choice("أيهما أتقل: كيلو حديد ولا كيلو قطن؟", "Which is heavier: a kilo of iron or a kilo of cotton?",
+        [b("الحديد", "The iron"), b("القطن", "The cotton"), b("نفس الوزن", "They weigh the same"), b("حسب الحجم", "It depends on size")], 2,
+        "ركّز في الرقم اللي قبل كل واحد.", "Focus on the number before each one.",
+        "الاتنين كيلو، فوزنهم واحد! القطن بس بياخد مكان أكبر.", "Both are one kilo — same weight! Cotton just takes more space."),
+    choice("دخلت أوضة ضلمة ومعاك عود كبريت واحد، وفيها شمعة ولمبة جاز ودفاية. تولّع إيه الأول؟",
+        "You enter a dark room with one match. Inside are a candle, an oil lamp and a heater. What do you light first?",
+        [b("الشمعة", "The candle"), b("عود الكبريت", "The match"), b("الدفاية", "The heater"), b("لمبة الجاز", "The oil lamp")], 1,
+        "من غيره مش هتعرف تولّع أي حاجة.", "Without it you can't light anything else.",
+        "عود الكبريت الأول طبعًا!", "The match first, of course!"),
+    choice("كام شهر في السنة فيه 28 يوم؟", "How many months of the year have 28 days?",
+        [e("1"), e("2"), e("6"), b("كل الشهور", "All of them")], 3,
+        "فبراير مش الشهر الوحيد اللي بيعدّي على يوم 28.", "February isn't the only month that reaches day 28.",
+        "كل الشهور فيها 28 يوم على الأقل!", "Every month has at least 28 days!"),
+    choice("أبو أحمد عنده خمسة أولاد: نانا، نيني، نونو، ناني… والخامس اسمه إيه؟",
+        "Ahmed's father has five sons: Nana, Nini, Nono, Nani… what is the fifth called?",
+        [b("نونو", "Nono"), b("أحمد", "Ahmed"), b("ناني", "Nani"), b("مش معروف", "Nobody knows")], 1,
+        "أول كلمتين في السؤال فيهم الإجابة.", "The first words of the question hold the answer.",
+        "الخامس هو أحمد نفسه!", "The fifth is Ahmed himself!"),
+    choice("عندك 3 تفاحات، وخدت منهم تفاحتين. بقى معاك كام تفاحة؟",
+        "You have 3 apples and you take 2 of them. How many apples do you have?",
+        [e("1"), e("3"), e("2"), e("5")], 2,
+        "اللي خدته هو اللي بقى معاك.", "What you took is what you have.",
+        "معاك التفاحتين اللي خدتهم!", "You have the 2 apples you took!"),
+    choice("إيه الحاجة اللي كل ما تاخد منها تكبر؟", "What gets bigger the more you take away from it?",
+        [b("الحفرة", "A hole"), b("البالونة", "A balloon"), b("الكتاب", "A book"), b("العمر", "Age")], 0,
+        "بتحصل لما تحفر في الأرض.", "It appears when you dig in the ground.",
+        "الحفرة! كل ما تاخد منها تراب تكبر.", "A hole! The more dirt you remove, the bigger it gets."),
+    choice("له أسنان كتير ومبيعرفش يعضّ… إيه هو؟", "It has many teeth but cannot bite. What is it?",
+        [b("التمساح", "A crocodile"), b("المشط", "A comb"), b("المنشار", "A saw"), b("الكلب", "A dog")], 1,
+        "بتستخدمه كل يوم الصبح قدام المراية.", "You use it every morning in front of the mirror.",
+        "المشط!", "A comb!"),
+    choice("لها عين واحدة ومبتشوفش… إيه هي؟", "It has one eye but cannot see. What is it?",
+        [b("الإبرة", "A needle"), b("الكاميرا", "A camera"), b("العاصفة", "A storm"), b("البومة", "An owl")], 0,
+        "الخيط بيعدّي من عينها.", "Thread passes through its eye.",
+        "الإبرة!", "A needle!"),
+    choice("يمشي من غير رجلين ويدخل ودنك… إيه هو؟", "It travels without legs and enters your ear. What is it?",
+        [b("الهوا", "Air"), b("المية", "Water"), b("الصوت", "Sound"), b("النور", "Light")], 2,
+        "بتسمعه وانت مغمض عينيك.", "You hear it with your eyes closed.",
+        "الصوت!", "Sound!"),
+    choice("لها رقبة من غير راس… إيه هي؟", "It has a neck but no head. What is it?",
+        [b("الزرافة", "A giraffe"), b("الحصان", "A horse"), b("الإنسان", "A human"), b("الزجاجة", "A bottle")], 3,
+        "بتشرب منها.", "You drink from it.",
+        "الزجاجة!", "A bottle!"),
+    choice("إيه اللي بيطلع ومبينزلش أبدًا؟", "What goes up and never comes down?",
+        [b("العمر", "Your age"), b("الطيارة", "A plane"), b("الدخان", "Smoke"), b("البالونة", "A balloon")], 0,
+        "بيزيد كل سنة في عيد ميلادك.", "It grows every birthday.",
+        "عمرك!", "Your age!"),
+    choice("مليان ثقوب وبيشيل مية… إيه هو؟", "It is full of holes but holds water. What is it?",
+        [b("الشبكة", "A net"), b("الإسفنجة", "A sponge"), b("السلة", "A basket"), b("المصفاة", "A strainer")], 1,
+        "بتغسل بيها الأطباق.", "You wash dishes with it.",
+        "الإسفنجة!", "A sponge!"),
+    choice("إيه اللي كل ما تنشّف بيه يبقى مبلول أكتر؟", "What gets wetter the more it dries?",
+        [b("الفوطة", "A towel"), b("الشمس", "The sun"), b("الرمل", "Sand"), b("الورق", "Paper")], 0,
+        "بتستخدمه بعد الشاور.", "You use it after a shower.",
+        "الفوطة!", "A towel!"),
+    choice("ابن أمك وأبوك، ومش أخوك ولا أختك… مين هو؟", "Your mother's and father's child, but not your brother or sister. Who is it?",
+        [b("ابن عمك", "Your cousin"), b("انت", "You"), b("خالك", "Your uncle"), b("جدك", "Your grandfather")], 1,
+        "بص في المراية.", "Look in the mirror.",
+        "انت!", "You!"),
+    choice("أخت خالك ومش خالتك… تبقى مين؟", "Your maternal uncle's sister, but not your aunt. Who is she?",
+        [b("عمتك", "Your paternal aunt"), b("جدتك", "Your grandmother"), b("أمك", "Your mother"), b("أختك", "Your sister")], 2,
+        "خالك هو أخو مين؟", "Your maternal uncle is whose brother?",
+        "أمك!", "Your mother!"),
+    choice("عندك 6 بيضات: كسرت 2، وطبخت 2، وكلت 2 (نفس البيضتين). فاضل كام بيضة؟",
+        "You have 6 eggs: you break 2, cook 2 and eat 2 (the same two eggs). How many eggs are left?",
+        [e("0"), e("2"), e("6"), e("4")], 3,
+        "الكسر والطبخ والأكل حصل لنفس البيضتين.", "Breaking, cooking and eating all happened to the same two eggs.",
+        "فاضل 4 بيضات!", "4 eggs are left!"),
+    choice("حاجة تخصّك انت، لكن الناس بتستخدمها أكتر منك… إيه هي؟",
+        "It belongs to you, but other people use it more than you do. What is it?",
+        [b("اسمك", "Your name"), b("موبايلك", "Your phone"), b("بيتك", "Your house"), b("هدومك", "Your clothes")], 0,
+        "بينادوك بيه.", "People call you by it.",
+        "اسمك!", "Your name!"),
+    choice("له مفاتيح كتير ومبيفتحش أي باب… إيه هو؟", "It has many keys but opens no door. What is it?",
+        [b("البيانو", "A piano"), b("السجان", "A jailer"), b("الخزنة", "A safe"), b("البواب", "A doorman")], 0,
+        "آلة موسيقية.", "It's a musical instrument.",
+        "البيانو!", "A piano!"),
+    choice("بيجري ومبيمشيش، وله سرير ومبينامش، وله بقّ ومبيتكلمش… إيه هو؟",
+        "It runs but never walks, has a bed but never sleeps, and a mouth but never talks. What is it?",
+        [b("القطار", "A train"), b("النهر", "A river"), b("الحصان", "A horse"), b("الريح", "The wind")], 1,
+        "المية بتجري فيه.", "Water flows in it.",
+        "النهر!", "A river!"),
+    choice("طيارة وقعت على الحدود بين بلدين. الناجين يتدفنوا في أي بلد؟",
+        "A plane crashes on the border between two countries. In which country are the survivors buried?",
+        [b("البلد الأولى", "The first country"), b("البلد التانية", "The second country"), b("على الحدود", "On the border"), b("الناجين مبيتدفنوش", "Survivors aren't buried")], 3,
+        "ركّز في كلمة «الناجين».", "Focus on the word “survivors”.",
+        "الناجين عايشين، مبيتدفنوش أصلًا!", "Survivors are alive — they aren't buried!"),
+    choice("راجل وقع من سلم طوله 10 متر ومتعوّرش خالص. إزاي؟",
+        "A man fell off a 10-metre ladder and wasn't hurt at all. How?",
+        [b("وقع على مرتبة", "He landed on a mattress"), b("وقع من أول درجة", "He fell from the first rung"), b("كان لابس خوذة", "He wore a helmet"), b("السلم كان قصير", "The ladder was short")], 1,
+        "محدش قال إنه كان فوق خالص.", "Nobody said he was at the top.",
+        "وقع من أول درجة بس!", "He only fell from the first rung!"),
+    choice("فيه 10 شموع مولعة، طفيت 3 منهم. كام شمعة فضلت موجودة؟",
+        "There are 10 lit candles and you blow out 3. How many candles are still there?",
+        [e("7"), e("3"), e("10"), e("0")], 2,
+        "المطفية لسه شمعة موجودة.", "A blown-out candle is still a candle.",
+        "العشرة موجودين، 3 منهم مطفيين بس!", "All 10 are there — 3 are just unlit!"),
+    choice("لها إيدين ومبتعرفش تسقّف… إيه هي؟", "It has hands but cannot clap. What is it?",
+        [b("الساعة", "A clock"), b("الدمية", "A doll"), b("الكرسي", "A chair"), b("الشجرة", "A tree")], 0,
+        "إيديها بتلف طول اليوم.", "Its hands go round all day.",
+        "الساعة، عقاربها هي إيديها!", "A clock — its hands are the clock hands!"),
+    choice("يمشي حوالين البيت كله من غير ما يتحرك من مكانه… إيه هو؟",
+        "It goes all around the house without ever moving. What is it?",
+        [b("الباب", "The door"), b("السور", "The fence"), b("السطح", "The roof"), b("الشباك", "The window")], 1,
+        "بيحمي البيت من بره.", "It protects the house from outside.",
+        "السور!", "The fence!"),
+    choice("بياكل على طول وعمره ما يشبع… إيه هو؟", "It eats constantly and never gets full. What is it?",
+        [b("الفيل", "An elephant"), b("النار", "Fire"), b("التمساح", "A crocodile"), b("البحر", "The sea")], 1,
+        "بياكل الخشب.", "It eats wood.",
+        "النار!", "Fire!"),
+    choice("حرف اللام (ل) بيظهر كام مرة في كلمة «الليل» وكام مرة في «النهار»؟",
+        "In Arabic, how many times does the letter ل appear in «الليل» (night) and in «النهار» (day)?",
+        [e("2 و1"), e("3 و1"), e("1 و1"), e("3 و2")], 1,
+        "اكتب الكلمتين حرف حرف وعدّ.", "Write both words letter by letter and count.",
+        "«الليل» فيها 3 لام، و«النهار» فيها لام واحدة.", "«الليل» has three ل, «النهار» has one."),
+    choice("كام شهر في السنة فيه 30 يوم على الأقل؟", "How many months have at least 30 days?",
+        [e("4"), e("7"), e("11"), e("12")], 2,
+        "شهر واحد بس اللي أقل من 30.", "Only one month has fewer than 30.",
+        "11 شهر، كلهم ما عدا فبراير!", "11 months — all except February!"),
+    choice("له 4 رجلين وعمره ما مشي… إيه هو؟", "It has four legs but never walks. What is it?",
+        [b("الكلب", "A dog"), b("الكرسي", "A chair"), b("الحصان", "A horse"), b("القطة", "A cat")], 1,
+        "بتقعد عليه.", "You sit on it.",
+        "الكرسي!", "A chair!"),
+    choice("دايمًا قدامك ومش بتشوفه أبدًا… إيه هو؟", "It is always in front of you but you never see it. What is it?",
+        [b("أنفك", "Your nose"), b("ضهرك", "Your back"), b("المستقبل", "The future"), b("الهوا", "The air")], 2,
+        "لسه مجاش.", "It hasn't happened yet.",
+        "المستقبل!", "The future!"),
+];
+function genTrickRiddle(rng) {
+    const base = pick(rng, RIDDLES.concat(TRICK_RIDDLES));
+    const idx = shuffled(rng, base.options.map((_, i) => i));
+    return { ...base, options: idx.map((i) => base.options[i]), answer: idx.indexOf(base.answer) };
+}
+
+/* ---------------- deduction: who did it? ---------------- */
+const CRIMES = [
+    ["أكل آخر قطعة كيكة 🍰", "ate the last piece of cake 🍰"],
+    ["كسر الفازة 🏺", "broke the vase 🏺"],
+    ["خبّى مفتاح الباب 🔑", "hid the door key 🔑"],
+    ["رسم على الحيطة 🎨", "drew on the wall 🎨"],
+    ["أكل الشوكولاتة كلها 🍫", "ate all the chocolate 🍫"],
+    ["فتح القفص وطيّر العصفور 🐦", "opened the cage and let the bird out 🐦"],
+    ["لعب بالموبايل وخلّص البطارية 📱", "played with the phone and drained the battery 📱"],
+    ["أكل آخر قطعة بيتزا 🍕", "ate the last slice of pizza 🍕"],
+    ["خد آخر كوكيز من العلبة 🍪", "took the last cookie from the jar 🍪"],
+    ["بوّظ برج المكعبات 🧱", "knocked down the block tower 🧱"],
+];
+function nameOpts(rng, suspects, answerIdx) {
+    const opts = shuffled(rng, suspects.map((p) => b(p[0], p[1])));
+    return { opts, answer: opts.findIndex((o) => o.ar === suspects[answerIdx][0]) };
+}
+function genCulpritStatements(rng, s) {
+    const n = s >= 12 ? 4 : 3;
+    const suspects = sample(rng, NAMES, n);
+    const culprit = ri(rng, 0, n - 1);
+    const oneTruth = rng() < 0.5;
+    const targetTruth = oneTruth ? 1 : n - 1;
+    let stmts = null;
+    for (let attempt = 0; attempt < 500 && !stmts; attempt++) {
+        const cand = suspects.map((_, i) => {
+            const deny = rng() < 0.45;
+            let target;
+            if (deny && rng() < 0.5) target = i;
+            else { do { target = ri(rng, 0, n - 1); } while (target === i); }
+            return { speaker: i, target, positive: !deny };
+        });
+        const truthFor = (c) => cand.filter((st) => (st.target === c) === st.positive).length;
+        const possible = suspects.map((_, c) => c).filter((c) => truthFor(c) === targetTruth);
+        if (possible.length === 1 && possible[0] === culprit) stmts = cand;
+    }
+    if (!stmts) return genCulpritTraits(rng, s);
+    const crime = pick(rng, CRIMES);
+    const linesAr = stmts.map((st) => st.positive
+        ? `${suspects[st.speaker][0]} قال: «المجرم ${suspects[st.target][0]}»`
+        : (st.target === st.speaker
+            ? `${suspects[st.speaker][0]} قال: «أنا مش المجرم»`
+            : `${suspects[st.speaker][0]} قال: «${suspects[st.target][0]} مش المجرم»`)).join("\n");
+    const linesEn = stmts.map((st) => st.positive
+        ? `${suspects[st.speaker][1]} said: "${suspects[st.target][1]} did it"`
+        : (st.target === st.speaker
+            ? `${suspects[st.speaker][1]} said: "I didn't do it"`
+            : `${suspects[st.speaker][1]} said: "${suspects[st.target][1]} didn't do it"`)).join("\n");
+    const { opts, answer } = nameOpts(rng, suspects, culprit);
+    const truthTellers = stmts.filter((st) => (st.target === culprit) === st.positive)
+        .map((st) => suspects[st.speaker]);
+    return choice(
+        `مين المجرم؟ 🕵️\nحد ${crime[0]}، والمشتبه فيهم: ${suspects.map((p) => p[0]).join("، ")}.\n${linesAr}\n${oneTruth ? "واحد بس بيقول الحقيقة والباقي بيكدبوا." : "واحد بس بيكدب والباقي بيقولوا الحقيقة."} مين اللي عملها؟`,
+        `Who did it? 🕵️\nSomeone ${crime[1]}. The suspects: ${suspects.map((p) => p[1]).join(", ")}.\n${linesEn}\n${oneTruth ? "Only one of them is telling the truth; the rest are lying." : "Only one of them is lying; the rest are telling the truth."} Who did it?`,
+        opts, answer,
+        "جرّب كل مشتبه فيه كمجرم، وعدّ كام قول هيطلع صح في كل حالة. حالة واحدة بس هتظبط.",
+        "Try each suspect as the culprit and count how many statements would be true. Only one case fits.",
+        `المجرم: ${suspects[culprit][0]}. اللي قال الحقيقة: ${truthTellers.map((p) => p[0]).join(" و")}.`,
+        `The culprit is ${suspects[culprit][1]}. Telling the truth: ${truthTellers.map((p) => p[1]).join(" and ")}.`);
+}
+const TRAIT_DIMS = [
+    [[["طويل", "طويلة"], "tall"], [["قصير", "قصيرة"], "short"]],
+    [[["لابس نضارة 👓", "لابسة نضارة 👓"], "wears glasses 👓"], [["مش لابس نضارة", "مش لابسة نضارة"], "doesn't wear glasses"]],
+    [[["بيحب القطط 🐱", "بتحب القطط 🐱"], "likes cats 🐱"], [["بيحب الكلاب 🐶", "بتحب الكلاب 🐶"], "likes dogs 🐶"]],
+    [[["شعره أسود", "شعرها أسود"], "has black hair"], [["شعره بني", "شعرها بني"], "has brown hair"]],
+    [[["لابس أحمر 🔴", "لابسة أحمر 🔴"], "wears red 🔴"], [["لابس أزرق 🔵", "لابسة أزرق 🔵"], "wears blue 🔵"]],
+    [[["بيحب الشوكولاتة 🍫", "بتحب الشوكولاتة 🍫"], "likes chocolate 🍫"], [["بيحب الآيس كريم 🍦", "بتحب الآيس كريم 🍦"], "likes ice cream 🍦"]],
+];
+function genCulpritTraits(rng, s) {
+    const n = s >= 16 ? 5 : 4;
+    const suspects = sample(rng, NAMES, n);
+    const culprit = ri(rng, 0, n - 1);
+    const dims = sample(rng, TRAIT_DIMS, 3);
+    const culpritVals = dims.map(() => ri(rng, 0, 1));
+    const allVals = suspects.map((_, i) => {
+        if (i === culprit) return [...culpritVals];
+        const vals = dims.map(() => ri(rng, 0, 1));
+        if (vals.every((v, j) => v === culpritVals[j])) vals[ri(rng, 0, 2)] ^= 1;
+        return vals;
+    });
+    const crime = pick(rng, CRIMES);
+    const gIdx = (person) => (person[2] === "f" ? 1 : 0);
+    const clueAr = dims.map((d, j) => d[culpritVals[j]][0][gIdx(suspects[culprit])]).join("، ");
+    const clueEn = dims.map((d, j) => d[culpritVals[j]][1]).join(", ");
+    const descAr = suspects.map((p, i) => `${p[0]}: ${dims.map((d, j) => d[allVals[i][j]][0][gIdx(p)]).join("، ")}`).join("\n");
+    const descEn = suspects.map((p, i) => `${p[1]}: ${dims.map((d, j) => d[allVals[i][j]][1]).join(", ")}`).join("\n");
+    const { opts, answer } = nameOpts(rng, suspects, culprit);
+    return choice(
+        `مين المجرم؟ 🕵️\nحد ${crime[0]}. الشهود قالوا المجرم: ${clueAr}.\n${descAr}\nمين المجرم؟`,
+        `Who did it? 🕵️\nSomeone ${crime[1]}. Witnesses say the culprit ${clueEn}.\n${descEn}\nWho is the culprit?`,
+        opts, answer,
+        "استبعد أي حد مش مطابق ولو لصفة واحدة من صفات الشهود.",
+        "Eliminate anyone who doesn't match even one of the witnesses' clues.",
+        `${suspects[culprit][0]} ${suspects[culprit][2] === "f" ? "هي الوحيدة المطابقة" : "هو الوحيد المطابق"} لكل الصفات: ${clueAr}.`,
+        `${suspects[culprit][1]} is the only one matching every clue: ${clueEn}.`);
+}
+function genTreasureBoxes(rng, s) {
+    const allBoxes = [
+        ["الصندوق الأحمر 🔴", "the red box 🔴"], ["الصندوق الأزرق 🔵", "the blue box 🔵"],
+        ["الصندوق الأخضر 🟢", "the green box 🟢"], ["الصندوق الأصفر 🟡", "the yellow box 🟡"],
+    ];
+    const n = s >= 12 ? 4 : 3;
+    const boxes = allBoxes.slice(0, n);
+    const treasure = ri(rng, 0, n - 1);
+    const oneTruth = rng() < 0.5;
+    const targetTruth = oneTruth ? 1 : n - 1;
+    let stmts = null;
+    for (let attempt = 0; attempt < 500 && !stmts; attempt++) {
+        const cand = boxes.map((_, i) => ({ speaker: i, target: ri(rng, 0, n - 1), positive: rng() < 0.7 }));
+        const truthFor = (c) => cand.filter((st) => (st.target === c) === st.positive).length;
+        const possible = boxes.map((_, c) => c).filter((c) => truthFor(c) === targetTruth);
+        if (possible.length === 1 && possible[0] === treasure) stmts = cand;
+    }
+    if (!stmts) return genCulpritTraits(rng, s);
+    const linesAr = stmts.map((st) =>
+        `${boxes[st.speaker][0]} مكتوب عليه: «الكنز ${st.positive ? "في" : "مش في"} ${boxes[st.target][0]}»`).join("\n");
+    const linesEn = stmts.map((st) =>
+        `On ${boxes[st.speaker][1]}: "The treasure is ${st.positive ? "in" : "not in"} ${boxes[st.target][1]}"`).join("\n");
+    const opts = shuffled(rng, boxes.map((bx) => b(bx[0], bx[1])));
+    return choice(
+        `الكنز في أي صندوق؟ 💎\n${linesAr}\n${oneTruth ? "جملة واحدة بس صح والباقي غلط." : "جملة واحدة بس غلط والباقي صح."} الكنز فين؟`,
+        `Which box holds the treasure? 💎\n${linesEn}\n${oneTruth ? "Only one statement is true; the rest are false." : "Only one statement is false; the rest are true."} Where is the treasure?`,
+        opts, opts.findIndex((o) => o.ar === boxes[treasure][0]),
+        "جرّب الكنز في كل صندوق، وشوف كام جملة هتطلع صح. حالة واحدة بس هتظبط.",
+        "Try the treasure in each box and count the true statements. Only one case fits.",
+        `الكنز في ${boxes[treasure][0]}!`,
+        `The treasure is in ${boxes[treasure][1]}!`);
+}
+function genDeduction(rng, s) {
+    const sub = ri(rng, 0, 2);
+    if (sub === 0) return genCulpritStatements(rng, s);
+    if (sub === 1) return genCulpritTraits(rng, s);
+    return genTreasureBoxes(rng, s);
+}
+
+/* ---------------- patterns ---------------- */
+function genEmojiPattern(rng, s) {
+    const pools = [
+        ["🔴", "🔵", "🟢", "🟡"], ["⭐", "🌙", "☀️", "☁️"], ["🍎", "🍌", "🍇", "🍊"],
+        ["🐶", "🐱", "🐰", "🦊"], ["🔺", "🟦", "🟢", "⭐"], ["🌸", "🌻", "🌹", "🌷"],
+    ];
+    const pool = pick(rng, pools);
+    const templates = [
+        [0, 1, 0, 1, 0], [0, 0, 1, 1, 0, 0, 1], [0, 1, 2, 0, 1, 2, 0], [0, 0, 1, 0, 0, 1, 0, 0],
+        [0, 1, 1, 0, 0, 1, 1, 0], [0, 1, 2, 1, 0, 1, 2, 1], [0, 1, 0, 2, 0, 1, 0, 2, 0],
+        [0, 1, 2, 2, 0, 1, 2, 2, 0],
+    ];
+    const nexts = [1, 1, 1, 1, 0, 0, 1, 1];
+    const ti = ri(rng, 0, s < 4 ? 3 : templates.length - 1);
+    const syms = sample(rng, pool, 3);
+    const shown = templates[ti].map((i) => syms[i]).join(" ");
+    const answerSym = syms[nexts[ti]];
+    const extra = pick(rng, pool.filter((x) => !syms.includes(x)));
+    const optSyms = shuffled(rng, [...new Set([...templates[ti].map((i) => syms[i]), extra])]);
+    return choice(
+        `إيه اللي يكمّل النمط؟ 🧩\n${shown} ؟`,
+        `What completes the pattern? 🧩\n${shown} ?`,
+        optSyms.map((x) => e(x)), optSyms.indexOf(answerSym),
+        "دوّر على مجموعة صغيرة بتتكرر بنفس الترتيب.",
+        "Look for a small group that repeats in the same order.",
+        `النمط بيتكرر بنفس الترتيب، فاللي جاي ${answerSym}.`,
+        `The pattern repeats in the same order, so next is ${answerSym}.`);
+}
+function genArrowPattern(rng, s) {
+    const diagonal = s >= 8 && rng() < 0.5;
+    const dirs = diagonal
+        ? ["⬆️", "↗️", "➡️", "↘️", "⬇️", "↙️", "⬅️", "↖️"]
+        : ["⬆️", "➡️", "⬇️", "⬅️"];
+    const step = (rng() < 0.5 ? 1 : -1) * (diagonal && rng() < 0.4 ? 2 : 1);
+    const start = ri(rng, 0, dirs.length - 1);
+    const at = (k) => dirs[(((start + k * step) % dirs.length) + dirs.length) % dirs.length];
+    const shown = [0, 1, 2, 3, 4].map(at).join(" ");
+    const ans = at(5);
+    const opts = shuffled(rng, diagonal ? sample(rng, dirs.filter((d) => d !== ans), 3).concat([ans]) : [...dirs]);
+    return choice(
+        `السهم بيلف بنمط ثابت:\n${shown} ؟\nإيه اللي جاي؟`,
+        `The arrow turns in a fixed pattern:\n${shown} ?\nWhat comes next?`,
+        opts.map((x) => e(x)), opts.indexOf(ans),
+        "كل مرة السهم بيلف نفس اللفة في نفس الاتجاه.",
+        "Each time, the arrow turns the same amount in the same direction.",
+        `السهم بيلف بنفس المقدار كل مرة، فاللي جاي ${ans}.`,
+        `The arrow turns by the same amount each time, so next is ${ans}.`);
+}
+function genClockPattern(rng, s) {
+    const add = pick(rng, [45, 75, 90, 105, 135]);
+    const start = ri(rng, 1, 9) * 60 + pick(rng, [0, 15, 30]);
+    const fmt = (mins) => {
+        const m = ((mins % 720) + 720) % 720;
+        const h = Math.floor(m / 60) === 0 ? 12 : Math.floor(m / 60);
+        return h + ":" + String(m % 60).padStart(2, "0");
+    };
+    const shown = [0, 1, 2, 3].map((k) => fmt(start + k * add)).join("، ");
+    const shownEn = [0, 1, 2, 3].map((k) => fmt(start + k * add)).join(", ");
+    const ans = start + 4 * add;
+    const cand = [ans, ans + 30, ans - 30, ans + 60, ans - 60];
+    const opts = shuffled(rng, cand.slice(0, optCount(s)).map(fmt));
+    const addAr = add >= 60 ? `${Math.floor(add / 60)} ساعة و${add % 60} دقيقة` : `${add} دقيقة`;
+    return choice(
+        `ساعة المحطة بترن بنمط ثابت: ${shown}، ؟\nترن بعدها الساعة كام؟`,
+        `The station clock rings in a fixed pattern: ${shownEn}, ?\nWhen does it ring next?`,
+        opts.map((x) => e(x)), opts.indexOf(fmt(ans)),
+        "احسب الفرق بين كل رنة واللي بعدها.",
+        "Work out the gap between one ring and the next.",
+        `كل مرة بنزود ${addAr}، فالرنة الجاية ${fmt(ans)}.`,
+        `Each ring is ${add} minutes after the previous one, so next is ${fmt(ans)}.`);
+}
+function genLetterPattern(rng, s) {
+    const alpha = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    const increasing = s >= 6 && rng() < 0.5;
+    const start = ri(rng, 0, 8);
+    let positions, nextPos, war, wen;
+    if (increasing) {
+        positions = [start, start + 1, start + 3, start + 6];
+        nextPos = start + 10;
+        war = "الفجوات بتكبر: 1، 2، 3، وبعدين 4 حروف.";
+        wen = "The gaps grow: 1, 2, 3, then 4 letters.";
+    } else {
+        const step = pick(rng, [2, 3]);
+        positions = [0, 1, 2, 3].map((k) => start + k * step);
+        nextPos = start + 4 * step;
+        war = `كل مرة بنتقدم ${step} حروف في الأبجدية.`;
+        wen = `Each step moves ${step} letters forward in the alphabet.`;
+    }
+    const shown = positions.map((p) => alpha[p]).join("، ");
+    const shownEn = positions.map((p) => alpha[p]).join(", ");
+    const ans = alpha[nextPos];
+    const opts = shuffled(rng, [ans, alpha[nextPos + 1], alpha[nextPos - 1], alpha[nextPos + 2]]);
+    return choice(
+        `حروف سرية ماشية بنمط: ${shown}، ؟\nإيه الحرف اللي جاي؟`,
+        `Secret letters follow a pattern: ${shownEn}, ?\nWhat letter comes next?`,
+        opts.map((x) => e(x)), opts.indexOf(ans),
+        "بص على عدد الحروف اللي بنعدّيها بين كل حرف والتاني.",
+        "Look at how many letters you skip between one letter and the next.",
+        `${war} يبقى اللي جاي ${ans}.`, `${wen} So next is ${ans}.`);
+}
+function genCodeWord(rng, s) {
+    const words = [
+        ["CAT", "قطة"], ["DOG", "كلب"], ["SUN", "شمس"], ["MOON", "قمر"], ["STAR", "نجمة"],
+        ["FISH", "سمكة"], ["BIRD", "طائر"], ["CAKE", "كيكة"], ["BOOK", "كتاب"], ["TREE", "شجرة"],
+        ["LION", "أسد"], ["FROG", "ضفدع"],
+    ];
+    const [w1, w2] = sample(rng, words, 2);
+    const code = (w) => w[0].split("").map((ch) => ch.charCodeAt(0) - 64).join("-");
+    const shift = (w, d) => w[0].split("").map((ch) => ch.charCodeAt(0) - 64 + d).join("-");
+    const correct = code(w2);
+    const distract = [shift(w2, 1), shift(w2, -1), correct.split("-").reverse().join("-")]
+        .filter((v, i, arr) => v !== correct && arr.indexOf(v) === i);
+    const opts = shuffled(rng, [correct, ...distract].slice(0, 4));
+    return choice(
+        `شفرة سرية 🔐: ${w1[0]} = ${code(w1)}\nيبقى ${w2[0]} (${w2[1]}) = ؟`,
+        `Secret code 🔐: ${w1[0]} = ${code(w1)}\nSo ${w2[0]} = ?`,
+        opts.map((x) => e(x)), opts.indexOf(correct),
+        "كل حرف له رقم حسب ترتيبه في الأبجدية الإنجليزية: A=1 وB=2…",
+        "Each letter gets its position in the alphabet: A=1, B=2…",
+        `${w2[0]} = ${correct}، لأن كل حرف برقم ترتيبه.`,
+        `${w2[0]} = ${correct}, using each letter's alphabet position.`);
+}
+function genShapePattern(rng, s) {
+    if (rng() < 0.45) { // doubling dots
+        const start = pick(rng, [1, 2, 3]);
+        const groups = [start, start * 2, start * 4];
+        const ans = start * 8;
+        const shown = groups.map((n) => "●".repeat(n)).join("  |  ");
+        const opts = shuffled(rng, [ans, ans - start, ans + start, start * 6].map((n) => "●".repeat(n)));
+        return choice(
+            `النقط بتتكاثر بنمط:\n${shown}  |  ؟\nإيه المجموعة اللي جاية؟`,
+            `The dots multiply in a pattern:\n${shown}  |  ?\nWhat group comes next?`,
+            opts.map((x) => e(x)), opts.indexOf("●".repeat(ans)),
+            "عدّ النقط في كل مجموعة وبص على العلاقة بينهم.",
+            "Count the dots in each group and look at how they relate.",
+            `كل مجموعة ضعف اللي قبلها، فاللي جاية ${ans} نقط.`,
+            `Each group doubles the previous one, so next has ${ans} dots.`);
+    }
+    const names = {
+        3: ["مثلث", "triangle"], 4: ["مربع", "square"], 5: ["خماسي", "pentagon"],
+        6: ["سداسي", "hexagon"], 7: ["سباعي", "heptagon"], 8: ["ثماني", "octagon"],
+        9: ["تساعي", "nonagon"], 10: ["عشاري", "decagon"],
+    };
+    const start = ri(rng, 3, 5);
+    const seq = [start, start + 1, start + 2, start + 3];
+    const ans = start + 4;
+    const opts = shuffled(rng, [ans, ans + 1, ans - 1, start]);
+    return choice(
+        `أشكال ماشية بنمط: ${seq.map((n) => names[n][0]).join("، ")}، ؟\nإيه الشكل اللي جاي؟`,
+        `Shapes in a pattern: ${seq.map((n) => names[n][1]).join(", ")}, ?\nWhat shape comes next?`,
+        opts.map((n) => b(names[n][0], names[n][1])), opts.indexOf(ans),
+        "عدّ أضلاع كل شكل.",
+        "Count the sides of each shape.",
+        `كل شكل أضلاعه أكتر من اللي قبله بواحد، فاللي جاي ${names[ans][0]} (${ans} أضلاع).`,
+        `Each shape has one more side than the previous, so next is the ${names[ans][1]} (${ans} sides).`);
+}
+function genPattern(rng, s) {
+    const bag = [genEmojiPattern, genEmojiPattern, genArrowPattern, genClockPattern,
+                 genLetterPattern, genCodeWord, genShapePattern];
+    return pick(rng, bag)(rng, s);
+}
+
+/* ---------------- maths told as a puzzle story ---------------- */
+function genMathStory(rng, s) {
+    const sub = ri(rng, 0, 11);
+    if (sub === 0) { // chickens and rabbits
+        const rabbits = ri(rng, 3, 7 + cap(s, 8)), chickens = ri(rng, 4, 9 + cap(s, 10));
+        const heads = rabbits + chickens, legs = rabbits * 4 + chickens * 2;
+        const askRabbits = rng() < 0.5;
+        const ans = askRabbits ? rabbits : chickens;
+        return choiceNum(rng,
+            `في حظيرة فيه فراخ 🐔 وأرانب 🐰. عدّيت ${heads} راس و${legs} رجل. كام ${askRabbits ? "أرنب" : "فرخة"} في الحظيرة؟`,
+            `A pen has chickens 🐔 and rabbits 🐰. You count ${heads} heads and ${legs} legs. How many ${askRabbits ? "rabbits" : "chickens"} are there?`,
+            ans, [ans + 1, ans - 1, ans + 2, askRabbits ? chickens : rabbits],
+            `تخيل إن كلهم فراخ: الرجلين هيبقوا ${heads * 2}. الزيادة جت من الأرانب.`,
+            `Imagine they were all chickens: that would be ${heads * 2} legs. The extra legs come from rabbits.`,
+            `الأرانب ${rabbits} والفراخ ${chickens}: الرؤوس ${heads} والرجلين ${legs}.`,
+            `${rabbits} rabbits and ${chickens} chickens: ${heads} heads and ${legs} legs.`, optCount(s));
+    }
+    if (sub === 1) { // coins
+        const tens = ri(rng, 3, 8 + cap(s, 10)), fives = ri(rng, 3, 9 + cap(s, 10));
+        const count = tens + fives, total = tens * 10 + fives * 5;
+        const askTens = rng() < 0.5;
+        const ans = askTens ? tens : fives;
+        return choiceNum(rng,
+            `حصالة فيها ${count} عملة، من فئة 5 جنيه و10 جنيه، ومجموعهم ${total} جنيه. كام عملة من فئة ${askTens ? "10" : "5"} جنيه؟`,
+            `A piggy bank holds ${count} coins of 5 and 10 EGP, worth ${total} EGP in total. How many ${askTens ? "10" : "5"}-EGP coins are there?`,
+            ans, [ans + 1, ans - 1, ans + 2, askTens ? fives : tens],
+            `لو كلها خمسات كان المجموع ${count * 5}. كل عشرة بتزود 5 زيادة.`,
+            `If they were all 5s the total would be ${count * 5}. Each 10 adds an extra 5.`,
+            `فيه ${tens} عملات عشرة و${fives} عملات خمسة: العدد ${count} والمجموع ${total}.`,
+            `${tens} tens and ${fives} fives: ${count} coins worth ${total}.`, optCount(s));
+    }
+    if (sub === 2) { // snail on the wall
+        const up = pick(rng, [3, 4, 5]);
+        const down = up - pick(rng, [1, 2]);
+        const net = up - down;
+        const days = ri(rng, 4, 8 + cap(s, 6));
+        const height = (days - 2) * net + up + ri(rng, 1, net);
+        let pos = 0, ans = 0;
+        while (pos < height) { ans++; pos += up; if (pos >= height) break; pos -= down; }
+        return choiceNum(rng,
+            `حلزون 🐌 بيطلع حائط ارتفاعه ${height} متر. بالنهار يطلع ${up} متر، وبالليل ينزلق ${down} متر لتحت. يوصل للقمة في اليوم الكام؟`,
+            `A snail 🐌 climbs a ${height}-metre wall. By day it climbs ${up} metres; by night it slips ${down} metres down. On which day does it reach the top?`,
+            ans, [ans + 1, ans - 1, ans + 2, Math.ceil(height / net)],
+            "خد بالك: في اليوم اللي يوصل فيه للقمة، مش هينزلق بالليل.",
+            "Careful: on the day it reaches the top, it won't slip back at night.",
+            `كل يوم كامل بيكسب ${net} متر، وفي اليوم ${ans} بيطلع ويوصل للقمة قبل ما ينزلق.`,
+            `Each full day gains ${net} metres, and on day ${ans} it climbs to the top before slipping.`, optCount(s));
+    }
+    if (sub === 3) { // fence posts / rope cuts trick
+        const sections = ri(rng, 5, 11 + cap(s, 10));
+        const spacing = pick(rng, [2, 3, 5]);
+        if (rng() < 0.5) {
+            return choiceNum(rng,
+                `عايز تعمل سور طوله ${sections * spacing} متر، وعمود كل ${spacing} متر (في الأول والآخر كمان). محتاج كام عمود؟`,
+                `You build a ${sections * spacing}-metre fence with a post every ${spacing} metres (including both ends). How many posts do you need?`,
+                sections + 1, [sections, sections - 1, sections + 2, sections * spacing],
+                "ارسمها على صغير: سور من قطعة واحدة محتاج عمودين.",
+                "Draw it small: a fence with one section needs two posts.",
+                `السور ${sections} قطع، والأعمدة دايمًا أكتر من القطع بواحد: ${sections + 1} عمود.`,
+                `The fence has ${sections} sections, and posts are always one more: ${sections + 1} posts.`, optCount(s));
+        }
+        return choiceNum(rng,
+            `معاك حبل وعايز تقطعه ${sections} قطع متساوية بالمقص. هتقص كام قصّة؟`,
+            `You want to cut a rope into ${sections} equal pieces with scissors. How many cuts do you make?`,
+            sections - 1, [sections, sections + 1, sections - 2, sections * 2],
+            "جرّب على صغير: قطعتين محتاجين قصّة واحدة.",
+            "Try it small: two pieces need one cut.",
+            `القصّات دايمًا أقل من القطع بواحدة: ${sections - 1} قصّة.`,
+            `Cuts are always one fewer than pieces: ${sections - 1} cuts.`, optCount(s));
+    }
+    if (sub === 4) { // price up then down by same percent
+        const [price, p, final] = pick(rng, [[100, 10, 99], [200, 20, 192], [400, 25, 375], [100, 50, 75], [500, 20, 480], [200, 10, 198]]);
+        return choiceNum(rng,
+            `محل رفع سعر حاجة كانت بـ${price} جنيه بنسبة ${p}%، وبعدين عمل خصم ${p}% على السعر الجديد. تدفع كام في الآخر؟`,
+            `A shop raises a ${price}-EGP item by ${p}%, then discounts the new price by ${p}%. What do you finally pay?`,
+            final, [price, final + 5, final - 5, price - p],
+            "الزيادة اتحسبت على السعر الأصلي، لكن الخصم اتحسب على سعر أكبر.",
+            "The rise was calculated on the original price, but the discount on a bigger price.",
+            `السعر بقى ${price + (price * p) / 100} بعد الزيادة، وخصم ${p}% منه يخليه ${final} جنيه — أقل من الأصلي!`,
+            `After the rise it was ${price + (price * p) / 100}; ${p}% off that gives ${final} EGP — less than the original!`, optCount(s));
+    }
+    if (sub === 5) { // doubling bacteria
+        const hours = ri(rng, 6, 11 + cap(s, 8));
+        return choiceNum(rng,
+            `بكتيريا 🦠 بتتضاعف كل ساعة، وملت الكوباية على آخرها بعد ${hours} ساعة. كانت مالية نص الكوباية بعد كام ساعة؟`,
+            `Bacteria 🦠 double every hour and fill a cup completely after ${hours} hours. After how many hours was the cup half full?`,
+            hours - 1, [Math.floor(hours / 2), hours - 2, hours, hours + 1],
+            "قبل ما تتملي بساعة واحدة، كانت قد إيه؟",
+            "One hour before it was full, how full was it?",
+            `قبل الأخيرة بساعة كانت النص، وبعدين اتضاعفت وملت الكوباية: ${hours - 1} ساعة.`,
+            `An hour before the end it was half; doubling filled it: ${hours - 1} hours.`, optCount(s));
+    }
+    if (sub === 6) { // Gauss sum challenge
+        const n = pick(rng, [10, 20, 30, 50, 100]);
+        const ans = (n * (n + 1)) / 2;
+        return choiceNum(rng,
+            `تحدي سرعة ⚡: اجمع الأرقام من 1 لحد ${n} كلها. المجموع كام؟`,
+            `Speed challenge ⚡: add up all the numbers from 1 to ${n}. What is the total?`,
+            ans, [ans + n, ans - n, n * n, ans + 10],
+            `زوّج الأول مع الأخير: 1 + ${n}، و2 + ${n - 1}… كل زوج مجموعه واحد.`,
+            `Pair first with last: 1 + ${n}, 2 + ${n - 1}… every pair has the same sum.`,
+            `فيه ${n / 2} زوج، كل زوج مجموعه ${n + 1}، يبقى المجموع ${ans}.`,
+            `There are ${n / 2} pairs each summing to ${n + 1}, giving ${ans}.`, optCount(s));
+    }
+    if (sub === 7) { // last digit pattern
+        const base = pick(rng, [2, 3, 4, 7, 9]);
+        const exp = ri(rng, 7, 13 + cap(s, 20));
+        let ans = 1;
+        for (let i = 0; i < exp; i++) ans = (ans * base) % 10;
+        const cycle = [];
+        let v = 1;
+        for (let i = 0; i < 4; i++) { v = (v * base) % 10; cycle.push(v); }
+        return choiceNum(rng,
+            `من غير آلة حاسبة 🧠: آخر رقم في ناتج ${base}^${exp} (${base} مضروبة في نفسها ${exp} مرة) كام؟`,
+            `No calculator 🧠: what is the last digit of ${base}^${exp} (${base} multiplied by itself ${exp} times)?`,
+            ans, [(ans + 1) % 10, (ans + 3) % 10, (ans + 5) % 10, base],
+            "آخر رقم بيمشي في نمط بيتكرر كل 4 مرات. اكتب أول كام آخر رقم.",
+            "The last digit follows a pattern repeating every 4. Write the first few last digits.",
+            `آخر الأرقام بيتكرر: ${cycle.join("، ")}… وبعد ${exp} مرة آخر رقم ${ans}.`,
+            `Last digits repeat: ${cycle.join(", ")}… after ${exp} multiplications the last digit is ${ans}.`, optCount(s));
+    }
+    if (sub === 8) { // mystery two-digit number
+        let tens = ri(rng, 2, 9), ones = ri(rng, 1, 9);
+        if (ones === tens) ones = ones === 9 ? 8 : ones + 1;
+        const target = tens * 10 + ones;
+        const sum = tens + ones, diff = Math.abs(tens - ones);
+        const parityAr = target % 2 === 0 ? "زوجي" : "فردي";
+        const parityEn = target % 2 === 0 ? "even" : "odd";
+        const cmpAr = tens > ones ? "أكبر" : "أصغر";
+        const cmpEn = tens > ones ? "bigger" : "smaller";
+        const reversed = ones * 10 + tens;
+        return choiceNum(rng,
+            `أنا رقم من رقمين 🔢: مجموع أرقامي ${sum}، والفرق بينهم ${diff}، وأنا رقم ${parityAr}، ورقم العشرات ${cmpAr} من رقم الآحاد. أنا مين؟`,
+            `I am a two-digit number 🔢: my digits sum to ${sum}, differ by ${diff}, I am ${parityEn}, and my tens digit is ${cmpEn} than my ones digit. Who am I?`,
+            target, [reversed, target + 9, target - 9, target + 11],
+            "دوّر على رقمين مجموعهم وفرقهم زي ما اتقال، وبعدين رتّبهم.",
+            "Find two digits with that sum and difference, then put them in order.",
+            `الرقمين ${tens} و${ones}، والعشرات ${cmpAr}، يبقى الرقم ${target}.`,
+            `The digits are ${tens} and ${ones}, with tens ${cmpEn}, so the number is ${target}.`, optCount(s));
+    }
+    if (sub === 9) { // score needed for target average
+        const n = pick(rng, [4, 5]);
+        const targetMean = pick(rng, [80, 85, 90]);
+        const needed = targetMean + ri(rng, -12, 12);
+        const sumPrev = targetMean * n - needed;
+        return choiceNum(rng,
+            `طالب مجموع درجاته في أول ${n - 1} مواد ${sumPrev} درجة. محتاج كام درجة في المادة الأخيرة عشان متوسطه يبقى ${targetMean} بالظبط؟`,
+            `A student scored ${sumPrev} marks in total across the first ${n - 1} subjects. How many marks are needed in the last subject for an average of exactly ${targetMean}?`,
+            needed, [needed + 5, needed - 5, targetMean, needed + 10],
+            `المتوسط ${targetMean} في ${n} مواد يعني المجموع الكلي ${targetMean * n}.`,
+            `An average of ${targetMean} over ${n} subjects means a total of ${targetMean * n}.`,
+            `المجموع المطلوب ${targetMean * n}، ناقص ${sumPrev} يبقى محتاج ${needed} درجة.`,
+            `The needed total is ${targetMean * n}; minus ${sumPrev} leaves ${needed} marks.`, optCount(s));
+    }
+    if (sub === 10) { // ages multiple
+        const daughter = ri(rng, 5, 13 + cap(s, 10));
+        const mult = pick(rng, [2, 3, 4]);
+        const mother = daughter * mult;
+        const sum = daughter + mother;
+        const multAr = mult === 2 ? "ضعف" : mult + " أضعاف";
+        return choiceNum(rng,
+            `عمر الأم ${multAr} عمر بنتها، ومجموع عمرهم ${sum} سنة. عمر البنت كام سنة؟`,
+            `A mother is ${mult} times as old as her daughter, and their ages sum to ${sum}. How old is the daughter?`,
+            daughter, [daughter + 2, daughter - 2, mother, Math.floor(sum / 2)],
+            `تخيل العمر متقسم ${mult + 1} أجزاء متساوية: جزء للبنت و${mult} للأم.`,
+            `Imagine the total split into ${mult + 1} equal parts: 1 for the daughter, ${mult} for the mother.`,
+            `قيمة الجزء ${daughter}، يبقى البنت ${daughter} سنة والأم ${mother} سنة.`,
+            `One part is ${daughter}, so the daughter is ${daughter} and the mother ${mother}.`, optCount(s));
+    }
+    if (rng() < 0.5) { // eggs remainder deduction
+        const target = ri(rng, 25, 55 + cap(s, 40));
+        const lo = target - 7, hi = target + 7;
+        return choiceNum(rng,
+            `سلة بيض 🥚 فيها بين ${lo} و${hi} بيضة. لو قسمتهم على 3 يفضل ${target % 3}، ولو قسمتهم على 5 يفضل ${target % 5}. كام بيضة في السلة؟`,
+            `A basket 🥚 holds between ${lo} and ${hi} eggs. Divided by 3 the remainder is ${target % 3}; divided by 5 it is ${target % 5}. How many eggs are there?`,
+            target, [target + 3, target - 3, target + 5, target - 5],
+            "جرّب الأرقام اللي في المدى واحد واحد على الشرطين.",
+            "Test the numbers in the range against both conditions.",
+            `${target} بيضة: على 3 يفضل ${target % 3}، وعلى 5 يفضل ${target % 5}.`,
+            `${target} eggs: remainder ${target % 3} by 3, and ${target % 5} by 5.`, optCount(s));
+    }
+    const n = ri(rng, 5, 9 + cap(s, 10)); // handshakes at a party
+    const ans = (n * (n - 1)) / 2;
+    return choiceNum(rng,
+        `في حفلة فيه ${n} أصحاب، وكل اتنين سلّموا على بعض مرة واحدة بس 🤝. كام سلام حصل في الحفلة؟`,
+        `At a party, ${n} friends each shake hands with every other friend exactly once 🤝. How many handshakes happen?`,
+        ans, [n * (n - 1), ans + n, ans - n, n * 2],
+        "كل واحد بيسلّم على كل اللي غيره، بس كل سلام اتحسب مرتين.",
+        "Each person shakes hands with everyone else, but each handshake gets counted twice.",
+        `${n} × ${n - 1} ÷ 2 = ${ans} سلام.`,
+        `${n} × ${n - 1} ÷ 2 = ${ans} handshakes.`, optCount(s));
+}
+
+/* ---------------- shared fun data ---------------- */
+const ANIMALS_BY_SIZE = [
+    ["🐜", "نملة", "ant"], ["🐭", "فأر", "mouse"], ["🐰", "أرنب", "rabbit"], ["🐱", "قطة", "cat"],
+    ["🐶", "كلب", "dog"], ["🐐", "معزة", "goat"], ["🐴", "حصان", "horse"], ["🦁", "أسد", "lion"],
+    ["🐘", "فيل", "elephant"], ["🐳", "حوت", "whale"],
+];
+const ANIMALS_BY_SPEED = [
+    ["🐌", "حلزون", "snail"], ["🐢", "سلحفاة", "turtle"], ["🐶", "كلب", "dog"],
+    ["🐴", "حصان", "horse"], ["🦌", "غزال", "gazelle"], ["🐆", "فهد", "cheetah"],
+];
+const CATEGORY_GROUPS = [
+    { name: ["الفاكهة", "fruit"], icon: "🍎🍌", items: ["🍎", "🍌", "🍇", "🍊", "🍓", "🍐", "🍉", "🍋", "🥝", "🍑"] },
+    { name: ["الخضار", "vegetables"], icon: "🥕🥒", items: ["🥕", "🥒", "🍆", "🌽", "🥔", "🧅", "🫑", "🥦", "🧄", "🍠"] },
+    { name: ["الحيوانات", "animals"], icon: "🐶🐱", items: ["🐶", "🐱", "🐰", "🦁", "🐘", "🐸", "🦋", "🐢", "🐴", "🐼"] },
+    { name: ["وسائل المواصلات", "vehicles"], icon: "🚗🚌", items: ["🚗", "🚌", "🚲", "✈️", "🚀", "🚂", "⛵", "🛵", "🚕", "🚁"] },
+    { name: ["كرات الرياضة", "sports balls"], icon: "⚽🏀", items: ["⚽", "🏀", "🎾", "🏐", "🎱", "🏈", "⚾", "🎳", "🏓", "🏸"] },
+    { name: ["الملابس", "clothes"], icon: "👕👖", items: ["👕", "👖", "👗", "🧥", "👟", "🧢", "🧣", "🧤", "👒", "🩳"] },
+];
+
+/* ---------------- tap: spot it / who doesn't belong ---------------- */
+function genTapOddEmoji(rng, s) {
+    const pairs = [
+        ["😀", "😃"], ["🌕", "🌖"], ["⭐", "🌟"], ["🐰", "🐇"], ["🍎", "🍏"], ["🔵", "🟣"],
+        ["😺", "😸"], ["🌸", "🌺"], ["🍋", "🍊"], ["🐶", "🐺"], ["🦁", "🐯"], ["🙂", "🙃"],
+    ];
+    const [main, odd] = pick(rng, pairs);
+    const n = s >= 14 ? 16 : 12;
+    const oddIdx = ri(rng, 0, n - 1);
+    const items = Array.from({ length: n }, (_, i) => (i === oddIdx ? odd : main));
+    return tap("دوس على المختلف 👀", "Tap the different one 👀", items, oddIdx,
+        "امشِ صف صف وقارن كل واحدة باللي جنبها.",
+        "Go row by row and compare each one with its neighbours.",
+        `المختلف هو ${odd} وسط كل الـ${main}!`,
+        `The different one is ${odd} among all the ${main}!`);
+}
+function genTapCategory(rng, s) {
+    const [mainGroup, otherGroup] = sample(rng, CATEGORY_GROUPS, 2);
+    const n = s >= 12 ? 10 : 9;
+    const mainItems = sample(rng, mainGroup.items, n - 1);
+    const intruder = pick(rng, otherGroup.items);
+    const items = shuffled(rng, mainItems.concat([intruder]));
+    return tap("مين اللي مش من نفس المجموعة؟ 🤔", "Which one doesn't belong? 🤔",
+        items, items.indexOf(intruder),
+        "بص على نوع الحاجات: أكل؟ حيوانات؟ لبس؟",
+        "Look at what kind of things they are: food? animals? clothes?",
+        `كلهم من ${mainGroup.name[0]} إلا ${intruder}، ده من ${otherGroup.name[0]}!`,
+        `They are all ${mainGroup.name[1]} except ${intruder}, which is ${otherGroup.name[1]}!`);
+}
+function genTapAnimal(rng, s) {
+    const bySpeed = rng() < 0.4;
+    const data = bySpeed ? ANIMALS_BY_SPEED : ANIMALS_BY_SIZE;
+    const idxs = sample(rng, data.map((_, i) => i), Math.min(data.length, bySpeed ? 6 : 9));
+    const askMax = rng() < 0.6;
+    const targetIdx = askMax ? Math.max(...idxs) : Math.min(...idxs);
+    const shownIdx = shuffled(rng, idxs);
+    const items = shownIdx.map((i) => data[i][0]);
+    const qar = bySpeed
+        ? (askMax ? "دوس على الأسرع في الحقيقة 🏃" : "دوس على الأبطأ في الحقيقة 🐌")
+        : (askMax ? "دوس على الأكبر حجمًا في الحقيقة 🐘" : "دوس على الأصغر حجمًا في الحقيقة 🐜");
+    const qen = bySpeed
+        ? (askMax ? "Tap the fastest in real life 🏃" : "Tap the slowest in real life 🐌")
+        : (askMax ? "Tap the biggest in real life 🐘" : "Tap the smallest in real life 🐜");
+    return tap(qar, qen, items, shownIdx.indexOf(targetIdx),
+        "فكّر في حجمهم وسرعتهم الحقيقية، مش حجم الصورة.",
+        "Think about their real size and speed, not the picture size.",
+        `${data[targetIdx][0]} ${data[targetIdx][1]} هو الإجابة!`,
+        `${data[targetIdx][0]} The ${data[targetIdx][1]} is the answer!`);
+}
+function genTapPattern(rng, s) {
+    const pools = [["🔴", "🔵", "🟢", "🟡"], ["⭐", "🌙", "☀️", "☁️"], ["🍎", "🍌", "🍇", "🍊"]];
+    const pool = pick(rng, pools);
+    const templates = [[0, 1, 0, 1, 0], [0, 0, 1, 1, 0, 0], [0, 1, 2, 0, 1, 2], [0, 1, 1, 0, 0, 1]];
+    const nexts = [1, 1, 0, 1];
+    const ti = ri(rng, 0, templates.length - 1);
+    const syms = sample(rng, pool, 3);
+    const shown = templates[ti].map((i) => syms[i]).join(" ");
+    const answerSym = syms[nexts[ti]];
+    const items = shuffled(rng, [...pool]);
+    return tap(`دوس على اللي يكمّل النمط 🧩\n${shown} ؟`,
+        `Tap what completes the pattern 🧩\n${shown} ?`,
+        items, items.indexOf(answerSym),
+        "دوّر على مجموعة صغيرة بتتكرر بنفس الترتيب.",
+        "Look for a small group that repeats in the same order.",
+        `النمط بيتكرر، فاللي جاي ${answerSym}.`,
+        `The pattern repeats, so next is ${answerSym}.`);
+}
+function genTap(rng, s) {
+    const bag = [genTapOddEmoji, genTapOddEmoji, genTapCategory, genTapCategory,
+                 genTapAnimal, genTapPattern, genTapMathCode];
+    return pick(rng, bag)(rng, s);
+}
+
+/* ---------------- order: life stages, sizes, legs ---------------- */
+const LIFE_CYCLES = [
+    { title: ["مراحل الفرخة", "the stages of a chicken"], stages: [["🥚", "بيضة", "egg"], ["🐣", "كتكوت بيطلع من البيضة", "hatching chick"], ["🐥", "كتكوت", "chick"], ["🐔", "فرخة", "hen"]] },
+    { title: ["مراحل الشجرة", "the stages of a tree"], stages: [["🫘", "بذرة", "seed"], ["🌱", "برعم", "sprout"], ["🌿", "نبتة صغيرة", "young plant"], ["🌳", "شجرة", "tree"]] },
+    { title: ["مراحل الفراشة", "the stages of a butterfly"], stages: [["🥚", "بيضة", "egg"], ["🐛", "يرقة", "caterpillar"], ["🦋", "فراشة", "butterfly"]] },
+    { title: ["أوقات اليوم", "the times of day"], stages: [["🌅", "شروق الشمس", "sunrise"], ["☀️", "الظهر", "noon"], ["🌇", "غروب الشمس", "sunset"], ["🌙", "الليل", "night"]] },
+    { title: ["فصول السنة من الشتا", "the seasons starting from winter"], stages: [["❄️", "الشتا", "winter"], ["🌸", "الربيع", "spring"], ["☀️", "الصيف", "summer"], ["🍂", "الخريف", "autumn"]] },
+    { title: ["مراحل عمر الإنسان", "the stages of a human life"], stages: [["👶", "رضيع", "baby"], ["🧒", "طفل", "child"], ["🧑", "شاب", "adult"], ["👴", "عجوز", "old man"]] },
+    { title: ["المية بتتحول إزاي", "how water changes"], stages: [["🧊", "تلج", "ice"], ["💧", "مية", "water"], ["☁️", "بخار وسحاب", "vapour and clouds"]] },
+];
+function genOrderLife(rng, s) {
+    const cycle = pick(rng, LIFE_CYCLES);
+    const shownIdx = shuffled(rng, cycle.stages.map((_, i) => i));
+    return order(
+        `رتّب ${cycle.title[0]} من الأول للآخر`,
+        `Order ${cycle.title[1]} from first to last`,
+        shownIdx.map((i) => cycle.stages[i][0]),
+        cycle.stages.map((_, stage) => shownIdx.indexOf(stage)),
+        "فكّر إيه بيحصل الأول في الحقيقة.",
+        "Think about what happens first in real life.",
+        `الترتيب: ${cycle.stages.map((st) => st[1]).join("، ")}.`,
+        `The order: ${cycle.stages.map((st) => st[2]).join(", ")}.`);
+}
+function genOrderSize(rng, s) {
+    const n = s >= 10 ? 6 : s >= 4 ? 5 : 4;
+    const idxs = sample(rng, ANIMALS_BY_SIZE.map((_, i) => i), n);
+    const descending = rng() < 0.4;
+    const sorted = [...idxs].sort((a, b2) => (descending ? b2 - a : a - b2));
+    const shownIdx = shuffled(rng, idxs);
+    return order(
+        descending ? "رتّب الحيوانات من الأكبر للأصغر حجمًا في الحقيقة" : "رتّب الحيوانات من الأصغر للأكبر حجمًا في الحقيقة",
+        descending ? "Order the animals from biggest to smallest in real life" : "Order the animals from smallest to biggest in real life",
+        shownIdx.map((i) => ANIMALS_BY_SIZE[i][0]),
+        sorted.map((i) => shownIdx.indexOf(i)),
+        "فكّر في حجمهم الحقيقي، مش حجم الصورة.",
+        "Think about their real size, not the picture size.",
+        `الترتيب: ${sorted.map((i) => ANIMALS_BY_SIZE[i][1]).join("، ")}.`,
+        `The order: ${sorted.map((i) => ANIMALS_BY_SIZE[i][2]).join(", ")}.`);
+}
+function genOrderLegs(rng, s) {
+    const data = [
+        ["🐠", 0, "سمكة", "fish"], ["🐦", 2, "عصفور", "bird"], ["🐶", 4, "كلب", "dog"],
+        ["🐜", 6, "نملة", "ant"], ["🕷️", 8, "عنكبوت", "spider"],
+    ];
+    const n = s >= 8 ? 5 : 4;
+    const picked = sample(rng, data, n);
+    const descending = rng() < 0.4;
+    const sorted = [...picked].sort((a, b2) => (descending ? b2[1] - a[1] : a[1] - b2[1]));
+    const shown = shuffled(rng, picked);
+    return order(
+        descending ? "رتّبهم من الأكثر رجلين للأقل" : "رتّبهم من الأقل رجلين للأكثر",
+        descending ? "Order them from most legs to fewest" : "Order them from fewest legs to most",
+        shown.map((d) => d[0]),
+        sorted.map((d) => shown.indexOf(d)),
+        "عدّ رجلين كل واحد في الحقيقة، وفيه اللي ملوش رجلين أصلًا!",
+        "Count each one's real legs — some have none at all!",
+        `الترتيب: ${sorted.map((d) => `${d[2]} (${d[1]})`).join("، ")}.`,
+        `The order: ${sorted.map((d) => `${d[3]} (${d[1]})`).join(", ")}.`);
+}
+function genOrder(rng, s) {
+    const bag = [genOrderLife, genOrderLife, genOrderSize, genOrderSize, genOrderLegs, genOrderMath];
+    return pick(rng, bag)(rng, s);
+}
+
+/* ---------------- drag: feed it, group it, unlock it ---------------- */
+function genDragFood(rng, s) {
+    const pairs = [
+        ["🐰", "🥕"], ["🐵", "🍌"], ["🐼", "🎋"], ["🐝", "🌸"], ["🐱", "🐟"],
+        ["🐶", "🦴"], ["🐭", "🧀"], ["🦁", "🍖"], ["🐸", "🪰"], ["🐴", "🍎"],
+    ];
+    const [animal, food] = pick(rng, pairs);
+    const allFoods = pairs.map((p) => p[1]);
+    const nT = s >= 10 ? 6 : 4;
+    const targets = shuffled(rng, [food, ...sample(rng, allFoods.filter((f) => f !== food), nT - 1)]);
+    return drag("اسحب الحيوان لأكله المفضل 🍽️", "Drag the animal to its favourite food 🍽️",
+        animal, targets, targets.indexOf(food),
+        "كل حيوان وله أكلة مشهورة بيحبها.",
+        "Every animal has a famous favourite food.",
+        `${animal} بيحب ${food}!`, `${animal} loves ${food}!`);
+}
+function genDragCategory(rng, s) {
+    const group = pick(rng, CATEGORY_GROUPS);
+    const item = pick(rng, group.items);
+    const others = sample(rng, CATEGORY_GROUPS.filter((g) => g !== group), 3);
+    const groups = shuffled(rng, [group, ...others]);
+    const targets = groups.map((g) => g.icon);
+    return drag("اسحبها للمجموعة اللي تنتمي ليها 🧺", "Drag it to the group it belongs to 🧺",
+        item, targets, groups.indexOf(group),
+        "بص على كل مجموعة: أكل؟ حيوانات؟ لبس؟",
+        "Look at each group: food? animals? clothes?",
+        `${item} من ${group.name[0]}!`, `${item} belongs to ${group.name[1]}!`);
+}
+function genDragPattern(rng, s) {
+    const pools = [["🔴", "🔵", "🟢", "🟡"], ["⭐", "🌙", "☀️", "☁️"], ["🍎", "🍌", "🍇", "🍊"]];
+    const pool = pick(rng, pools);
+    const templates = [[0, 1, 0, 1, 0], [0, 0, 1, 1, 0, 0], [0, 1, 2, 0, 1, 2], [0, 1, 1, 0, 0, 1]];
+    const nexts = [1, 1, 0, 1];
+    const ti = ri(rng, 0, templates.length - 1);
+    const syms = sample(rng, pool, 3);
+    const shown = templates[ti].map((i) => syms[i]).join(" ");
+    const answerSym = syms[nexts[ti]];
+    const targets = shuffled(rng, [...pool]);
+    return drag(`اسحب القطعة 🧩 للرمز اللي يكمّل النمط:\n${shown} ؟`,
+        `Drag the piece 🧩 to the symbol that completes the pattern:\n${shown} ?`,
+        "🧩", targets, targets.indexOf(answerSym),
+        "دوّر على مجموعة صغيرة بتتكرر بنفس الترتيب.",
+        "Look for a small group that repeats in the same order.",
+        `النمط بيتكرر، فاللي جاي ${answerSym}.`,
+        `The pattern repeats, so next is ${answerSym}.`);
+}
+function genDragLock(rng, s) {
+    const step = ri(rng, 3, 8 + cap(s, 20)) * (s >= 8 && rng() < 0.3 ? -1 : 1);
+    const start = step > 0 ? ri(rng, 2, 30 + cap(s, 40)) : ri(rng, 60, 110 + cap(s, 60));
+    const seq = [0, 1, 2, 3].map((i) => start + i * step);
+    const ans = start + 4 * step;
+    const nT = s >= 10 ? 6 : 4;
+    const cand = [ans, ans + step, ans - step, ans + 1, ans - 1, ans + 10];
+    const targets = shuffled(rng, [...new Set(cand)].slice(0, nT).map(String));
+    return drag(
+        `قفل سري 🔐 أرقامه ماشية بنمط: ${seq.join("، ")}، ؟\nاسحب المفتاح للرقم اللي يفتح القفل`,
+        `A secret lock 🔐 follows a pattern: ${seq.join(", ")}, ?\nDrag the key to the number that opens it`,
+        "🔑", targets, targets.indexOf(String(ans)),
+        "بص على الفرق بين كل رقم واللي بعده.",
+        "Look at the difference between consecutive numbers.",
+        `كل مرة ${step > 0 ? "بنزود" : "بننقص"} ${Math.abs(step)}، فالرقم اللي يفتح القفل ${ans}.`,
+        `Each step ${step > 0 ? "adds" : "subtracts"} ${Math.abs(step)}, so the code is ${ans}.`);
+}
+function genDrag(rng, s) {
+    const bag = [genDragFood, genDragFood, genDragCategory, genDragPattern, genDragLock, genDragMath];
+    return pick(rng, bag)(rng, s);
+}
+
+/* ---------------- count: legs, holes, sides ---------------- */
+function genCountLegs(rng, s) {
+    const pool = [
+        ["🐶", 4], ["🐦", 2], ["🐠", 0], ["🐜", 6], ["🕷️", 8],
+        ["🐱", 4], ["🦋", 6], ["🐍", 0], ["🐰", 4], ["🧍", 2],
+    ];
+    const rows = 3, cols = 4;
+    const cells = Array.from({ length: rows * cols }, () => pick(rng, pool));
+    const total = cells.reduce((sum, c) => sum + c[1], 0);
+    const scene = Array.from({ length: rows }, (_, r) =>
+        cells.slice(r * cols, r * cols + cols).map((c) => c[0]).join(" ")).join("\n");
+    const o = makeOptions(rng, total, [total + 2, total - 2, total + 4, total - 4, total + 6], optCount(s));
+    return {
+        kind: "count",
+        q: b("عدّ الرجلين كلها 🦵\nخد بالك: فيه اللي ملوش رجلين أصلًا!", "Count all the legs 🦵\nCareful: some of them have no legs at all!"),
+        scene, options: o.options, answer: o.answer,
+        hint: b("عدّ رجلين كل واحد لوحده واجمع صف صف.", "Count each one's legs and add row by row."),
+        why: b(`المجموع ${total} رجل بالظبط.`, `There are exactly ${total} legs in total.`),
+    };
+}
+function genCountHoles(rng, s) {
+    const holes = { "0": 1, "6": 1, "9": 1, "8": 2 };
+    const len = s >= 10 ? 10 : 8;
+    let digits = "";
+    for (let i = 0; i < len; i++) digits += String(ri(rng, 0, 9));
+    const total = digits.split("").reduce((sum, d) => sum + (holes[d] || 0), 0);
+    const scene = digits.replace(/(.{4})/g, "$1 ").trim();
+    const o = makeOptions(rng, total, [total + 1, total - 1, total + 2, total - 2], optCount(s));
+    return {
+        kind: "count",
+        q: b("عدّ الثقوب المقفولة في الأرقام دي 🕳️\n(الـ0 فيه ثقب، والـ8 فيه ثقبين)", "Count the enclosed holes in these digits 🕳️\n(0 has one hole, 8 has two)"),
+        scene, options: o.options, answer: o.answer,
+        hint: b("الأرقام اللي فيها ثقوب هي 0 و6 و9 (ثقب) و8 (ثقبين). الباقي صفر.", "Digits with holes are 0, 6, 9 (one) and 8 (two). The rest have none."),
+        why: b(`فيه ${total} ثقب بالظبط.`, `There are exactly ${total} holes.`),
+    };
+}
+function genCountSides(rng, s) {
+    const pool = [["△", 3], ["▽", 3], ["□", 4], ["◇", 4], ["○", 0]];
+    const rows = 3, cols = 4;
+    const cells = Array.from({ length: rows * cols }, () => pick(rng, pool));
+    const total = cells.reduce((sum, c) => sum + c[1], 0);
+    const scene = Array.from({ length: rows }, (_, r) =>
+        cells.slice(r * cols, r * cols + cols).map((c) => c[0]).join(" ")).join("\n");
+    const o = makeOptions(rng, total, [total + 1, total - 1, total + 3, total - 3, total + 4], optCount(s));
+    return {
+        kind: "count",
+        q: b("مجموع أضلاع الأشكال دي كلها كام؟ 🔷\nخد بالك: الدايرة ملهاش أضلاع!", "How many sides do all these shapes have in total? 🔷\nCareful: a circle has no sides!"),
+        scene, options: o.options, answer: o.answer,
+        hint: b("المثلث 3 أضلاع، والمربع والمعين 4، والدايرة صفر. اجمع صف صف.", "Triangles have 3 sides, squares and diamonds 4, circles 0. Add row by row."),
+        why: b(`المجموع ${total} ضلع بالظبط.`, `There are exactly ${total} sides in total.`),
+    };
+}
+function genCount(rng, s) {
+    const bag = [genCountEmoji, genCountEmoji, genCountLegs, genCountHoles, genCountSides];
+    return pick(rng, bag)(rng, s);
+}
+
+/* ---------------- choice dispatcher: puzzles first ---------------- */
+function genChoice(rng, s) {
+    const bag = [
+        genDeduction, genDeduction, genDeduction, genDeduction,
+        genPattern, genPattern, genPattern, genSequence, genMissingPattern,
+        genTrickRiddle, genTrickRiddle, genTrickRiddle,
+        genMathStory, genMathStory, genMathStory, genMathStory,
+        genLogicOrder, genPercent, genEquation, genGeometry,
+        genCalendarTime, genProbability, genNumberProperty,
+    ];
+    return pick(rng, bag)(rng, s);
+}
+
+
+/* ---------------- tap puzzles ---------------- */
+function genTapMathCode(rng, s) {
+    const nItems = s >= 18 ? 16 : 12;
+    const sub = ri(rng, 0, 5);
+    const lo = 15 + cap(s, 40) * 3, hi = 80 + cap(s, 50) * 6;
+    let correct, test, qar, qen, har, hen, war, wen;
+    const buildItems = (genCorrect, genWrong) => {
+        const items = new Set([genCorrect]);
+        let guard = 0;
+        while (items.size < nItems && guard++ < 800) {
+            const v = genWrong();
+            if (v !== null && v !== undefined) items.add(v);
+        }
+        return shuffled(rng, [...items]);
+    };
+    if (sub === 0) { // tap the prime
+        const pool = PRIMES.filter((p) => p >= lo && p <= hi);
+        correct = pick(rng, pool);
+        const items = buildItems(correct, () => { const v = ri(rng, lo, hi); return isPrime(v) ? null : v; });
+        qar = "قفل سري 🔐 بيفتح بعدد أولي. دوس على الرقم اللي يفتحه"; qen = "A secret lock 🔐 opens with a prime number. Tap the number that opens it";
+        har = "الأولي مبيقبلش القسمة غير على نفسه وعلى 1."; hen = "A prime divides only by itself and 1.";
+        war = `${correct} هو العدد الأولي الوحيد هنا.`; wen = `${correct} is the only prime here.`;
+        return tap(qar, qen, items.map(String), items.indexOf(correct), har, hen, war, wen);
+    }
+    if (sub === 1) { // tap multiple of k
+        const k = ri(rng, 6, 9 + cap(s, 8));
+        correct = k * ri(rng, 4, 14 + cap(s, 25));
+        const items = buildItems(correct, () => { const v = ri(rng, lo, hi + 60); return v % k === 0 ? null : v; });
+        qar = `قفل سري 🔐 بيفتح برقم يقبل القسمة على ${k}. دوس عليه`; qen = `A secret lock 🔐 opens with a number divisible by ${k}. Tap it`;
+        har = `بص على باقي القسمة على ${k}.`; hen = `Check the remainder when dividing by ${k}.`;
+        war = `${correct} ÷ ${k} = ${correct / k} من غير باقي.`; wen = `${correct} ÷ ${k} = ${correct / k} exactly.`;
+        return tap(qar, qen, items.map(String), items.indexOf(correct), har, hen, war, wen);
+    }
+    if (sub === 2) { // tap perfect square
+        const root = ri(rng, 6, 13 + cap(s, 20));
+        correct = root * root;
+        const items = buildItems(correct, () => {
+            const v = correct + ri(rng, -40, 60);
+            return v > 1 && !Number.isInteger(Math.sqrt(v)) ? v : null;
+        });
+        qar = "قفل سري 🔐 بيفتح بمربع كامل. دوس على الرقم اللي يفتحه"; qen = "A secret lock 🔐 opens with a perfect square. Tap the number that opens it";
+        har = "رقم مضروب في نفسه."; hen = "A number times itself.";
+        war = `${root} × ${root} = ${correct}.`; wen = `${root} × ${root} = ${correct}.`;
+        return tap(qar, qen, items.map(String), items.indexOf(correct), har, hen, war, wen);
+    }
+    if (sub === 3) { // odd one out: all multiples of k except one
+        const k = ri(rng, 3, 6 + cap(s, 6));
+        const multiples = sample(rng, Array.from({ length: 30 }, (_, i) => k * (i + 3)), nItems - 1);
+        let odd = ri(rng, lo, hi);
+        while (odd % k === 0 || multiples.includes(odd)) odd++;
+        const items = shuffled(rng, multiples.concat([odd]));
+        qar = "مين المختلف؟"; qen = "Which one is different?";
+        har = "بص على قابلية القسمة على رقم معين."; hen = "Look at divisibility by a certain number.";
+        war = `كلهم يقبلوا القسمة على ${k} إلا ${odd}.`;
+        wen = `All are divisible by ${k} except ${odd}.`;
+        return tap(qar, qen, items.map(String), items.indexOf(odd), har, hen, war, wen);
+    }
+    if (sub === 4) { // odd one out: all prime except a tricky composite
+        const primes = sample(rng, PRIMES.filter((p) => p >= 11 && p <= hi), nItems - 1);
+        const odd = pick(rng, [91, 119, 121, 133, 143, 161, 187, 209, 221, 247, 253, 289, 323, 341, 361]
+            .filter((v) => !primes.includes(v)));
+        const items = shuffled(rng, primes.concat([odd]));
+        qar = "مين المختلف؟"; qen = "Which one is different?";
+        har = "واحد فيهم بس ليه قواسم غير نفسه والواحد."; hen = "Only one of them has divisors besides itself and 1.";
+        war = `كلهم أعداد أولية إلا ${odd}، لأنه بيقبل القسمة على أرقام تانية.`;
+        wen = `All are prime except ${odd}, which has other divisors.`;
+        return tap(qar, qen, items.map(String), items.indexOf(odd), har, hen, war, wen);
+    }
+    // fraction equivalent to target
+    const den = pick(rng, [3, 4, 5, 6, 8]);
+    const num = ri(rng, 1, den - 1);
+    const g = gcd(num, den), sn = num / g, sd = den / g;
+    const k = ri(rng, 3, 6 + cap(s, 10));
+    const correctStr = (sn * k) + "/" + (sd * k);
+    const items = new Set([correctStr]);
+    let guard = 0;
+    while (items.size < nItems && guard++ < 800) {
+        const d2 = ri(rng, 4, 16 + cap(s, 20));
+        const n2 = ri(rng, 1, d2 - 1);
+        if (n2 * sd === sn * d2) continue; // equivalent value
+        items.add(n2 + "/" + d2);
+    }
+    const shown = shuffled(rng, [...items]);
+    qar = `وصفة كيكة 🍰 محتاجة ${sn}/${sd} كوباية سكر. دوس على الكمية اللي تساويها بالظبط`;
+    qen = `A cake recipe 🍰 needs ${sn}/${sd} of a cup of sugar. Tap the amount that equals it exactly`;
+    har = "بسّط كل كسر أو اضرب البسط والمقام في نفس الرقم.";
+    hen = "Simplify each fraction, or scale numerator and denominator by the same number.";
+    war = `${correctStr} تبسيطها ${sn}/${sd}.`;
+    wen = `${correctStr} simplifies to ${sn}/${sd}.`;
+    return tap(qar, qen, shown, shown.indexOf(correctStr), har, hen, war, wen);
+}
+
+/* ---------------- order puzzles ---------------- */
+function genOrderMath(rng, s) {
+    const n = s >= 14 ? 6 : s >= 4 ? 5 : 4;
+    const descending = s >= 3 && rng() < 0.45;
+    const sub = ri(rng, 0, 3);
+    let pairs; // [display, value]
+    if (sub === 0) { // mixed fraction / decimal / percent
+        const base = [[1, 8], [1, 6], [1, 5], [1, 4], [1, 3], [3, 8], [2, 5], [1, 2],
+                      [3, 5], [5, 8], [2, 3], [3, 4], [4, 5], [5, 6], [7, 8], [9, 10]];
+        pairs = sample(rng, base, n).map(([num, den]) => {
+            const value = num / den;
+            const forms = [num + "/" + den];
+            if ([2, 4, 5, 8, 10].includes(den)) {
+                forms.push(fmtNum(value));
+                forms.push(fmtNum(value * 100) + "%");
+            }
+            return [pick(rng, forms), value];
+        });
+    } else if (sub === 1) { // close fractions
+        const seen = new Set(); pairs = [];
+        let guard = 0;
+        while (pairs.length < n && guard++ < 400) {
+            const den = ri(rng, 5, 9 + cap(s, 10));
+            const num = ri(rng, 2, den - 1);
+            const value = num / den;
+            const key = fracStr(num, den);
+            if (seen.has(key) || pairs.some((p) => Math.abs(p[1] - value) < 0.001)) continue;
+            seen.add(key); pairs.push([num + "/" + den, value]);
+        }
+    } else if (sub === 2) { // expressions, powers, roots
+        const cand = [];
+        for (let i = 0; i < 14; i++) {
+            const a = ri(rng, 3, 9 + cap(s, 15)), bb = ri(rng, 3, 9 + cap(s, 12)), c = ri(rng, 2, 7 + cap(s, 8));
+            const kind = ri(rng, 0, 5);
+            if (kind === 0) cand.push([`${a} × ${bb}`, a * bb]);
+            else if (kind === 1) cand.push([`${a}²`, a * a]);
+            else if (kind === 2) cand.push([`√${a * a}`, a]);
+            else if (kind === 3) cand.push([`${a} + ${bb} × ${c}`, a + bb * c]);
+            else if (kind === 4) cand.push([`2^${ri(rng, 4, 7)}`, 0]); // filled below
+            else cand.push([`1/2 × ${2 * a * bb}`, a * bb]);
+            if (kind === 4) {
+                const p = ri(rng, 4, 7);
+                cand[cand.length - 1] = [`2^${p}`, Math.pow(2, p)];
+            }
+        }
+        const seenVal = new Set(); pairs = [];
+        for (const p of shuffled(rng, cand)) {
+            if (pairs.length >= n) break;
+            if (seenVal.has(p[1]) || pairs.some((q) => q[0] === p[0])) continue;
+            seenVal.add(p[1]); pairs.push(p);
+        }
+    } else { // negatives and decimals
+        const seen = new Set(); pairs = [];
+        let guard = 0;
+        while (pairs.length < n && guard++ < 400) {
+            const v = ri(rng, -40 - cap(s, 30), 15) + (rng() < 0.4 ? 0.5 : 0);
+            if (seen.has(v)) continue;
+            seen.add(v);
+            const display = v < 0 && rng() < 0.35 ? `−(${fmtNum(-v)})` : fmtNum(v).replace("-", "−");
+            pairs.push([display, v]);
+        }
+    }
+    const shown = shuffled(rng, pairs);
+    const sorted = [...shown].sort((x, y) => (descending ? y[1] - x[1] : x[1] - y[1]));
+    return order(
+        descending ? "رتّب من الأكبر للأصغر" : "رتّب من الأصغر للأكبر",
+        descending ? "Order from biggest to smallest" : "Order from smallest to biggest",
+        shown.map((p) => p[0]),
+        sorted.map((p) => shown.indexOf(p)),
+        "حوّل كل واحدة لقيمة عددية الأول، وبعدين قارن.",
+        "Work out each value first, then compare.",
+        `الترتيب الصح: ${sorted.map((p) => p[0]).join("، ")}.`,
+        `Correct order: ${sorted.map((p) => p[0]).join(", ")}.`);
+}
+
+/* ---------------- count puzzles ---------------- */
+const COUNT_POOLS = [
+    [["🔴", "الدواير الحمرا", "the red circles"], ["🟠", "الدواير البرتقالي", "the orange circles"],
+     ["🟡", "الدواير الصفرا", "the yellow circles"], ["🟢", "الدواير الخضرا", "the green circles"],
+     ["🔵", "الدواير الزرقا", "the blue circles"], ["🟣", "الدواير البنفسجي", "the purple circles"]],
+    [["🟥", "المربعات الحمرا", "the red squares"], ["🟧", "المربعات البرتقالي", "the orange squares"],
+     ["🟨", "المربعات الصفرا", "the yellow squares"], ["🟩", "المربعات الخضرا", "the green squares"],
+     ["🟦", "المربعات الزرقا", "the blue squares"], ["🟪", "المربعات البنفسجي", "the purple squares"]],
+    [["❤️", "القلوب الحمرا", "the red hearts"], ["🧡", "القلوب البرتقالي", "the orange hearts"],
+     ["💛", "القلوب الصفرا", "the yellow hearts"], ["💚", "القلوب الخضرا", "the green hearts"],
+     ["💙", "القلوب الزرقا", "the blue hearts"], ["💜", "القلوب البنفسجي", "the purple hearts"]],
+    [["▲", "المثلثات المليانة ▲", "the filled triangles ▲"], ["△", "المثلثات الفاضية △", "the outline triangles △"],
+     ["▼", "المثلثات المقلوبة المليانة ▼", "the filled upside-down triangles ▼"],
+     ["▽", "المثلثات المقلوبة الفاضية ▽", "the outline upside-down triangles ▽"],
+     ["◆", "المعينات المليانة ◆", "the filled diamonds ◆"], ["◇", "المعينات الفاضية ◇", "the outline diamonds ◇"]],
+    [["🍎", "التفاح", "the apples"], ["🍐", "الكمثرى", "the pears"], ["🍋", "الليمون", "the lemons"],
+     ["🍊", "البرتقال", "the oranges"], ["🍓", "الفراولة", "the strawberries"], ["🍇", "العنب", "the grapes"]],
+];
+function genCountEmoji(rng, s) {
+    const pool = pick(rng, COUNT_POOLS);
+    const [target, dA, dB] = sample(rng, pool, 3);
+    const rows = 4 + Math.min(2, Math.floor(s / 8));
+    const cols = 5 + Math.min(1, Math.floor(s / 12));
+    const total = rows * cols;
+    const targetCount = ri(rng, 5, Math.floor(total * 0.45));
+    const cells = shuffled(rng, [
+        ...Array(targetCount).fill(target[0]),
+        ...Array.from({ length: total - targetCount }, () => (rng() < 0.5 ? dA[0] : dB[0])),
+    ]);
+    const scene = Array.from({ length: rows }, (_, r) => cells.slice(r * cols, r * cols + cols).join(" ")).join("\n");
+    const o = makeOptions(rng, targetCount, [targetCount + 1, targetCount - 1, targetCount + 2, targetCount - 2, targetCount + 3], optCount(s));
+    return {
+        kind: "count",
+        q: b(`عدّ ${target[1]} ${target[0]} بس`, `Count only ${target[2]} ${target[0]}`),
+        scene, options: o.options, answer: o.answer,
+        hint: b("عدّ صف صف بهدوء، والاختيارات قريبة من بعض فمتستعجلش.", "Count row by row — the options are close, so don't rush."),
+        why: b(`فيه ${targetCount} بالظبط.`, `There are exactly ${targetCount}.`),
+    };
+}
+
+/* ---------------- memory puzzles ---------------- */
+const MEMORY_POOLS = [
+    ["🐶", "🐱", "🐰", "🦊", "🐼", "🦁", "🐸", "🦉", "🐢", "🦋", "🐝", "🐙"],
+    ["🍎", "🍌", "🍇", "🍊", "🍓", "🍐", "🍉", "🍋", "🥝", "🍑", "🍒", "🥭"],
+    ["🚗", "🚌", "🚲", "✈️", "🚀", "🚁", "🚂", "⛵", "🚕", "🛵", "🚑", "🚒"],
+    ["⚽", "🏀", "🎾", "🏐", "🎱", "🏈", "⚾", "🎳", "🏓", "🏸", "🥊", "🎯"],
+    ["🌸", "🌻", "🌹", "🌷", "🌼", "🌺", "🌿", "🍀", "🌵", "🌴", "🍁", "🍄"],
+    ["🍕", "🍔", "🍟", "🌭", "🍿", "🍩", "🍦", "🍰", "🧀", "🥨", "🍪", "🧁"],
+];
+function genMemory(rng, s) {
+    const pool = pick(rng, MEMORY_POOLS);
+    const items = sample(rng, pool, s >= 12 ? 12 : 9);
+    const len = Math.min(9, 5 + Math.floor(s / 4));
+    let flash;
+    if (s < 8) {
+        flash = sample(rng, items.map((_, i) => i), len);
+    } else { // repeats allowed (never twice in a row) — much harder
+        flash = [];
+        while (flash.length < len) {
+            const v = ri(rng, 0, items.length - 1);
+            if (flash[flash.length - 1] !== v) flash.push(v);
+        }
+    }
+    const reverse = s >= 14 && rng() < 0.5;
+    const expected = reverse ? [...flash].reverse() : flash;
+    const L = memory(items, expected,
+        "قسّم الترتيب لمجموعات صغيرة وكرره في دماغك بصوت عالي.",
+        "Chunk the sequence into small groups and repeat it in your head.");
+    L.flash = flash;
+    L.memMs = Math.max(430, 680 - s * 8);
+    if (reverse) {
+        L.q = b("احفظ الترتيب… وبعدين دوسه بالعكس! من آخر واحدة لأول واحدة.",
+                "Memorize the order… then tap it in reverse! Last one first.");
+    }
+    return L;
+}
+
+/* ---------------- drag / match puzzles ---------------- */
+function genDragMath(rng, s) {
+    const nT = s >= 10 ? 6 : 4;
+    const sub = ri(rng, 0, 5);
+    let item, correct, distractors, qar, qen, har, hen, war, wen;
+    if (sub === 0) { // fraction -> percent
+        const pairs = [[1, 2], [1, 4], [3, 4], [1, 5], [2, 5], [3, 5], [4, 5], [1, 8], [3, 8], [5, 8], [7, 8], [1, 10], [3, 10], [7, 10], [9, 10], [1, 20], [3, 20]];
+        const [num, den] = pick(rng, pairs);
+        const p = (num * 100) / den;
+        item = num + "/" + den; correct = fmtNum(p) + "%";
+        distractors = [p + 5, p - 5, p + 10, p - 10, p + 12.5, 100 - p]
+            .filter((v) => v > 0 && v <= 100).map((v) => fmtNum(v) + "%");
+        qar = "اسحب الكسر للنسبة المئوية اللي تساويه"; qen = "Drag the fraction to the equal percentage";
+        har = "حوّل المقام لـ100: اضرب البسط والمقام في نفس الرقم.";
+        hen = "Make the denominator 100 by scaling top and bottom equally.";
+        war = `${item} = ${correct}.`; wen = `${item} = ${correct}.`;
+    } else if (sub === 1) { // percent -> fraction
+        const p = pick(rng, [12.5, 20, 25, 30, 35, 40, 45, 60, 62.5, 70, 75, 80, 87.5, 90]);
+        const num = p * 2, den = 200;
+        item = fmtNum(p) + "%"; correct = fracStr(num, den);
+        distractors = [[num + 10, den], [num - 10, den], [num + 20, den], [100 - p, 100], [p, 50]]
+            .filter(([n2, d2]) => n2 > 0 && n2 < d2 && n2 * den !== num * d2)
+            .map(([n2, d2]) => fracStr(n2, d2));
+        qar = "اسحب النسبة للكسر اللي يساويها في أبسط صورة"; qen = "Drag the percentage to the equal fraction in simplest form";
+        har = "النسبة المئوية يعني «من 100»، وبعدين بسّط.";
+        hen = "Percent means “out of 100” — then simplify.";
+        war = `${item} = ${correct}.`; wen = `${item} = ${correct}.`;
+    } else if (sub === 2) { // square root / power
+        if (rng() < 0.5) {
+            const root = ri(rng, 7, 15 + cap(s, 20));
+            item = "√" + root * root; correct = String(root);
+            distractors = [root + 1, root - 1, root + 2, root - 2, root * 2].map(String);
+            qar = "اسحب الجذر التربيعي لقيمته"; qen = "Drag the square root to its value";
+            har = "رقم مضروب في نفسه يدينا اللي تحت الجذر.";
+            hen = "Which number times itself gives the number under the root?";
+            war = `${root} × ${root} = ${root * root}، يبقى ${item} = ${root}.`;
+            wen = `${root} × ${root} = ${root * root}, so ${item} = ${root}.`;
+        } else {
+            const base = pick(rng, [2, 3, 5]), pow = base === 2 ? ri(rng, 4, 8) : ri(rng, 3, 4);
+            const val = Math.pow(base, pow);
+            item = base + "^" + pow; correct = String(val);
+            distractors = [base * pow, val / base, val * base, val + base, Math.pow(base, pow - 1) + base].map(String);
+            qar = "اسحب القوة لقيمتها"; qen = "Drag the power to its value";
+            har = `القوة يعني ضرب الرقم في نفسه ${pow} مرات، مش ${base} × ${pow}.`;
+            hen = `A power means multiplying the number by itself ${pow} times, not ${base} × ${pow}.`;
+            war = `${item} = ${val}.`; wen = `${item} = ${val}.`;
+        }
+    } else if (sub === 3) { // expression -> value
+        const a = ri(rng, 4, 9 + cap(s, 15)), bb = ri(rng, 3, 9 + cap(s, 12)), c = ri(rng, 3, 15 + cap(s, 25));
+        const val = a * bb + c;
+        item = `${a} × ${bb} + ${c}`; correct = String(val);
+        distractors = [a * (bb + c), val + a, val - bb, a * bb - c, val + 10].map(String);
+        qar = "اسحب العملية لناتجها الصح"; qen = "Drag the expression to its correct value";
+        har = "الضرب قبل الجمع."; hen = "Multiplication before addition.";
+        war = `${a} × ${bb} = ${a * bb}، زائد ${c} = ${val}.`;
+        wen = `${a} × ${bb} = ${a * bb}, plus ${c} = ${val}.`;
+    } else if (sub === 4) { // unit conversion
+        const units = [
+            { from: "km", to: "m", factor: 1000, vals: [1.5, 2.5, 3.2, 0.75, 4.6, 12.5] },
+            { from: "m", to: "cm", factor: 100, vals: [1.25, 2.4, 0.85, 3.6, 5.75] },
+            { from: "kg", to: "g", factor: 1000, vals: [1.5, 2.25, 0.4, 3.75, 6.5] },
+            { from: "L", to: "ml", factor: 1000, vals: [1.5, 0.25, 2.75, 3.4, 0.6] },
+            { from: "h", to: "min", factor: 60, vals: [1.5, 2.5, 0.75, 3.25, 4.5] },
+            { from: "min", to: "s", factor: 60, vals: [2.5, 1.5, 3.5, 0.5, 5.25] },
+        ];
+        const u = pick(rng, units);
+        const v = pick(rng, u.vals);
+        const converted = v * u.factor;
+        item = fmtNum(v) + " " + u.from;
+        correct = fmtNum(converted) + " " + u.to;
+        distractors = [converted / 10, converted * 10, converted / 2, converted * 2, converted + u.factor]
+            .map((x) => fmtNum(x) + " " + u.to);
+        qar = "اسحبها للتحويل الصح"; qen = "Drag it to the correct conversion";
+        har = `كل 1 ${u.from} = ${u.factor} ${u.to}. اضرب في ${u.factor}.`;
+        hen = `Each 1 ${u.from} = ${u.factor} ${u.to}. Multiply by ${u.factor}.`;
+        war = `${item} = ${correct}.`; wen = `${item} = ${correct}.`;
+    } else { // ratio simplify
+        const a = ri(rng, 2, 7 + cap(s, 8));
+        let bb = ri(rng, 2, 9 + cap(s, 8));
+        if (bb === a) bb += 1;
+        const k = ri(rng, 3, 7 + cap(s, 10));
+        item = (a * k) + ":" + (bb * k);
+        const g = gcd(a, bb), sa = a / g, sb = bb / g;
+        correct = sa + ":" + sb;
+        distractors = [[sb, sa], [sa + 1, sb], [sa, sb + 1], [sa + 2, sb + 1], [sa + 1, sb + 2]]
+            .filter(([x, y]) => x * sb !== sa * y)
+            .map(([x, y]) => x + ":" + y);
+        qar = "اسحب النسبة لأبسط صورة ليها"; qen = "Drag the ratio to its simplest form";
+        har = "اقسم الطرفين على أكبر قاسم مشترك بينهم.";
+        hen = "Divide both sides by their greatest common divisor.";
+        war = `${item} تبسيطها ${correct}.`; wen = `${item} simplifies to ${correct}.`;
+    }
+    const targets = [correct];
+    for (const dstr of shuffled(rng, distractors)) {
+        if (targets.length >= nT) break;
+        if (!targets.includes(dstr)) targets.push(dstr);
+    }
+    let extra = 2;
+    while (targets.length < nT) {
+        const cand = String(parseFloat(correct) + extra || extra);
+        if (!targets.includes(cand)) targets.push(cand);
+        extra++;
+    }
+    const shown = shuffled(rng, targets);
+    return drag(qar, qen, item, shown, shown.indexOf(correct), har, hen, war, wen);
+}
+
+const KIND_CYCLE = [
+    "choice", "tap", "order", "choice", "memory",
+    "count", "choice", "drag", "tap", "choice",
+];
+function generateLevel(num, retrySeed) {
+    // A fresh question after losing, so memorised wrong picks don't help.
+    const rng = mulberry32(num * 2654435761 + (retrySeed || 0) * 974711);
+    const s = Math.floor((num - 1) / 5); // difficulty stage: up every 5 levels
+    const kind = KIND_CYCLE[(num - 1) % KIND_CYCLE.length];
+    switch (kind) {
+        case "count": return genCount(rng, s);
+        case "tap": return genTap(rng, s);
+        case "order": return genOrder(rng, s);
+        case "memory": return genMemory(rng, s);
+        case "drag": return genDrag(rng, s);
+        default: return genChoice(rng, s);
+    }
+}
+function getLevel(n, retrySeed) { return generateLevel(n, retrySeed); }
+
+
+const T = {
+  ar:{title:"لعبة اختبار الذكاء",sub:"ألغاز وخدع وباترن واستنتاج ومين المجرم 🕵️ والرياضيات جوه فكرة لغز ممتعة، لسن 11 سنة فأكثر. عندك 3 قلوب بس ❤️❤️❤️ كل غلطة بتخسّرك قلب، ولو خلصوا تخسر وتبدأ المستوى من جديد — ففكّر قبل ما تختار!",
+    play:n=>"▶ العب المستوى "+n,levels:"مستوى",done:"خلصتهم",stars:"نجمة",
+    chapters:"اختار مستوى",chapter:n=>"الفصل "+n,level:n=>"المستوى "+n,
+    hint:"💡 تلميح",next:"المستوى اللي بعده ⬅",finish:"🎉 خلصت كل المستويات!",
+    watch:"👀 احفظ الترتيب…",yourTurn:"🎯 دورك! دوس بنفس الترتيب",replay:"🔁 شوف الترتيب تاني",
+    dragTip:"اسحبها لمكانها الصح — أو دوس على المكان",
+    hearts:n=>"قلوبك: "+n,wrongHeart:n=>"لأ! خسرت قلب 💔 فاضل "+n+" — فكّر كويس قبل الاختيار الجاي",lose:"💔 خسرت! القلوب خلصت. المستوى هيبدأ من جديد بسؤال جديد، فكّر على مهلك المرة دي 🧠",retry:"🔁 حاول تاني",
+    bravo:"🎉 برافو! ",wrong:"لأ، جرّب تاني 💪",diff:n=>"صعوبة "+n,restartSeq:"الترتيب اتصفّر، ابدأ من الأول.",lang:"EN"},
+  en:{title:"Brain Test Game",sub:"Trick puzzles, patterns, deduction and who-did-it mysteries 🕵️ with maths hidden inside fun puzzle ideas, for ages 11+. You have only 3 hearts ❤️❤️❤️ — every mistake costs a heart, and if they run out you lose and restart the level. Think before you tap!",
+    play:n=>"▶ Play level "+n,levels:"Levels",done:"Solved",stars:"Stars",
+    chapters:"Pick a level",chapter:n=>"Chapter "+n,level:n=>"Level "+n,
+    hint:"💡 Hint",next:"Next level ➡",finish:"🎉 You finished every level!",
+    watch:"👀 Memorize the order…",yourTurn:"🎯 Your turn! Tap in the same order",replay:"🔁 Watch again",
+    dragTip:"Drag it to the right place — or tap the place",
+    hearts:n=>"Hearts: "+n,wrongHeart:n=>"Nope! You lost a heart 💔 "+n+" left — think carefully before your next pick",lose:"💔 You lost! No hearts left. The level restarts with a fresh question — take your time this time 🧠",retry:"🔁 Try again",
+    bravo:"🎉 Bravo! ",wrong:"Nope, try again 💪",diff:n=>"Difficulty "+n,restartSeq:"Sequence reset — start again.",lang:"عربي"}
+};
+let lang = (navigator.language||"ar").toLowerCase().startsWith("ar") ? "ar" : "en";
+const MAX_HEARTS = 3;
+let cur = 1, chapter = 0, tries = 0, hintUsed = false, solved = new Set(), starCount = 0;
+let hearts = MAX_HEARTS, locked = false, retrySeed = 0, finished = null;
+let seqStep = 0, timers = [];
+const $ = id => document.getElementById(id);
+const t = () => T[lang];
+const bi = o => o ? (o[lang] ?? o.ar) : "";
+
+/* tiny sounds, created on first tap */
+let AC = null;
+function beep(freq, dur){
+  try{
+    AC = AC || new (window.AudioContext||window.webkitAudioContext)();
+    if (AC.state === "suspended") AC.resume();
+    const o = AC.createOscillator(), g = AC.createGain();
+    o.frequency.value = freq; o.type = "sine";
+    g.gain.setValueAtTime(.12, AC.currentTime);
+    g.gain.exponentialRampToValueAtTime(.001, AC.currentTime + dur);
+    o.connect(g).connect(AC.destination); o.start(); o.stop(AC.currentTime + dur);
+  }catch(e){}
+}
+const goodSound = () => { beep(660,.15); setTimeout(()=>beep(880,.22),110); };
+const badSound  = () => beep(180,.2);
+
+function applyLang(){
+  document.documentElement.lang = lang;
+  document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  document.title = t().title;
+  $("langBtn").textContent = t().lang;
+  $("title").textContent = t().title;
+  $("subtitle").textContent = t().sub;
+  $("stLevelsL").textContent = t().levels;
+  $("stDoneL").textContent = t().done;
+  $("stStarsL").textContent = t().stars;
+  $("chaptersTitle").textContent = t().chapters;
+  $("hintBtn").textContent = t().hint;
+  renderHome();
+  if (!$("game").classList.contains("hidden")) openLevel(cur, true, true);
+}
+function renderHome(){
+  $("playBtn").textContent = t().play(cur);
+  $("stDone").textContent = solved.size;
+  $("stStars").textContent = starCount;
+  $("starPill").textContent = "⭐ " + starCount;
+  const ch = $("chapters"); ch.innerHTML = "";
+  for (let c = 0; c < 7; c++){
+    const b = document.createElement("button");
+    b.textContent = t().chapter(c+1);
+    if (c === chapter) b.className = "on";
+    b.onclick = () => { chapter = c; renderHome(); };
+    ch.appendChild(b);
+  }
+  const g = $("grid"); g.innerHTML = "";
+  const frag = document.createDocumentFragment();
+  for (let n = chapter*100 + 1; n <= chapter*100 + 100; n++){
+    const b = document.createElement("button");
+    b.className = "lvl" + (solved.has(n) ? " done" : "") + (n === cur ? " cur" : "");
+    b.textContent = solved.has(n) ? "✓" : n;
+    b.setAttribute("aria-label", t().level(n));
+    b.onclick = () => openLevel(n);
+    frag.appendChild(b);
+  }
+  g.appendChild(frag);
+}
+function show(home){
+  $("home").classList.toggle("hidden", !home);
+  $("game").classList.toggle("hidden", home);
+  window.scrollTo(0,0);
+}
+function clearTimers(){ timers.forEach(clearTimeout); timers = []; }
+function later(fn, ms){ timers.push(setTimeout(fn, ms)); }
+
+function updateHearts(){
+  const pill = $("tryPill");
+  pill.textContent = "❤️".repeat(hearts) + "🖤".repeat(MAX_HEARTS - hearts);
+  pill.setAttribute("aria-label", t().hearts(hearts));
+  pill.title = t().hearts(hearts);
+}
+function openLevel(n, keepState, preserveFinished){
+  cur = Math.min(Math.max(1, n), TOTAL_LEVELS);
+  if (!keepState){ tries = 0; hintUsed = false; hearts = MAX_HEARTS; retrySeed = 0; }
+  locked = false;
+  if (!preserveFinished) finished = null;
+  clearTimers(); seqStep = 0;
+  const L = getLevel(cur, retrySeed);
+  show(false);
+  $("lvlName").textContent = t().level(cur) + " • " + t().diff(Math.floor((cur - 1) / 5) + 1);
+  updateHearts();
+  $("barFill").style.width = (cur / TOTAL_LEVELS * 100) + "%";
+  $("qText").textContent = bi(L.q);
+  const fb = $("feedback"); fb.className = "feedback"; fb.textContent = "";
+  $("nextBtn").classList.add("hidden");
+  $("hintBtn").classList.remove("hidden");
+  $("hintBtn").onclick = () => {
+    if (locked) return;
+    hintUsed = true;
+    fb.className = "feedback show hintbox";
+    fb.textContent = "💡 " + bi(L.hint);
+  };
+  const scene = $("scene");
+  if (L.scene){ scene.textContent = L.scene; scene.classList.remove("hidden"); }
+  else scene.classList.add("hidden");
+  $("watchText").classList.add("hidden");
+  const board = $("board"); board.innerHTML = ""; board.style.pointerEvents = "";
+
+  if (L.kind === "choice" || L.kind === "count"){
+    const box = div("opts");
+    L.options.forEach((opt, i) => {
+      const b = btn("opt", bi(opt));
+      b.onclick = () => pickAnswer(b, i === L.answer, L);
+      box.appendChild(b);
+    });
+    board.appendChild(box);
+  }
+  else if (L.kind === "tap"){
+    const box = div("tiles" + (L.items.length > 9 ? " four" : ""));
+    L.items.forEach((it, i) => {
+      const b = btn("tile", it);
+      b.onclick = () => pickAnswer(b, i === L.answer, L);
+      box.appendChild(b);
+    });
+    board.appendChild(box);
+  }
+  else if (L.kind === "order" || L.kind === "memory"){
+    const box = div("tiles" + (L.items.length === 8 || L.items.length > 9 ? " four" : ""));
+    const tiles = L.items.map((it, i) => {
+      const b = btn("tile", it);
+      b.onclick = () => seqTap(b, i, L, tiles);
+      box.appendChild(b); return b;
+    });
+    board.appendChild(box);
+    if (L.kind === "memory") playMemory(L, tiles, board);
+  }
+  else if (L.kind === "drag"){
+    const zone = div("dragzone");
+    const item = div("dragitem"); item.textContent = L.dragItem;
+    const tip = document.createElement("p"); tip.className = "watch"; tip.textContent = t().dragTip;
+    zone.appendChild(item); zone.appendChild(tip);
+    board.appendChild(zone);
+    const box = div("targets");
+    const targets = L.items.map((it, i) => {
+      const b = btn("tile", it);
+      b.onclick = () => pickAnswer(b, i === L.answer, L);
+      box.appendChild(b); return b;
+    });
+    board.appendChild(box);
+    makeDraggable(item, targets, L);
+  }
+  if (preserveFinished && finished === "lose") lose(L);
+  else if (preserveFinished && finished === "win") win(L);
+}
+function div(cls){ const d = document.createElement("div"); d.className = cls; return d; }
+function btn(cls, text){ const b = document.createElement("button"); b.className = cls; b.textContent = text; return b; }
+
+function wrong(el, L, isPick){
+  if (locked) return;
+  tries++;
+  hearts = Math.max(0, hearts - 1);
+  updateHearts();
+  const pill = $("tryPill");
+  pill.classList.remove("shake"); void pill.offsetWidth; pill.classList.add("shake");
+  badSound();
+  el.classList.remove("shake"); void el.offsetWidth; el.classList.add("shake");
+  if (isPick){ el.disabled = true; el.classList.add("wrongpick"); }
+  if (hearts <= 0){ lose(L); return; }
+  const fb = $("feedback");
+  fb.className = "feedback show hintbox";
+  fb.textContent = t().wrongHeart(hearts);
+}
+function pickAnswer(el, isRight, L){
+  if (locked || el.disabled) return;
+  if (isRight){ el.classList.add("right"); win(L); }
+  else wrong(el, L, true);
+}
+function lose(L){
+  locked = true; finished = "lose";
+  beep(220, .25); setTimeout(() => beep(160, .35), 180);
+  $("board").style.pointerEvents = "none";
+  const fb = $("feedback");
+  fb.className = "feedback show bad";
+  fb.textContent = t().lose;
+  $("hintBtn").classList.add("hidden");
+  const nx = $("nextBtn");
+  nx.classList.remove("hidden");
+  nx.textContent = t().retry;
+  nx.onclick = () => {
+    retrySeed++;
+    tries = 0; hintUsed = false; hearts = MAX_HEARTS;
+    openLevel(cur, true);
+  };
+}
+function seqTap(el, i, L, tiles){
+  if (locked || el.disabled) return;
+  if (L.kind !== "memory" && el.classList.contains("picked")) return;
+  if (i === L.sequence[seqStep]){
+    el.classList.add("picked");
+    const old = el.querySelector(".n"); if (old) old.remove();
+    const badge = document.createElement("span");
+    badge.className = "n"; badge.textContent = seqStep + 1;
+    el.appendChild(badge);
+    beep(520 + seqStep * 60, .12);
+    seqStep++;
+    if (seqStep >= L.sequence.length) win(L);
+  } else {
+    wrong(el, L, false);
+    seqStep = 0;
+    tiles.forEach(b => { b.classList.remove("picked"); const n = b.querySelector(".n"); if (n) n.remove(); });
+    if (!locked){
+      const fb = $("feedback");
+      fb.className = "feedback show hintbox";
+      fb.textContent = t().wrongHeart(hearts) + " " + t().restartSeq;
+    }
+  }
+}
+function playMemory(L, tiles, board){
+  const watch = $("watchText");
+  watch.classList.remove("hidden");
+  watch.textContent = t().watch;
+  tiles.forEach(b => b.disabled = true);
+  const flashSeq = L.flash || L.sequence;
+  const stepMs = L.memMs || 650;
+  flashSeq.forEach((idx, k) => {
+    later(() => { tiles[idx].classList.add("flash"); beep(520 + k * 60, .15); }, 550 + k * stepMs);
+    later(() => tiles[idx].classList.remove("flash"), 550 + k * stepMs + stepMs * 0.68);
+  });
+  later(() => {
+    watch.textContent = t().yourTurn;
+    tiles.forEach(b => b.disabled = false);
+    const again = btn("hintbtn", t().replay);
+    again.style.cssText = "width:100%;margin-top:14px";
+    again.onclick = () => { again.remove(); seqStep = 0; hintUsed = true;
+      tiles.forEach(b => { b.classList.remove("picked"); const n = b.querySelector(".n"); if (n) n.remove(); });
+      playMemory(L, tiles, board); };
+    board.appendChild(again);
+  }, 550 + (L.flash || L.sequence).length * (L.memMs || 650) + 220);
+}
+function makeDraggable(item, targets, L){
+  let sx = 0, sy = 0, dragging = false;
+  item.addEventListener("pointerdown", ev => {
+    dragging = true; sx = ev.clientX; sy = ev.clientY;
+    item.setPointerCapture(ev.pointerId);
+  });
+  item.addEventListener("pointermove", ev => {
+    if (!dragging) return;
+    item.style.transform = "translate(" + (ev.clientX - sx) + "px," + (ev.clientY - sy) + "px) scale(1.08)";
+  });
+  const drop = ev => {
+    if (!dragging) return; dragging = false;
+    item.style.transform = "";
+    const hit = targets.findIndex(b => {
+      const r = b.getBoundingClientRect();
+      return ev.clientX >= r.left && ev.clientX <= r.right && ev.clientY >= r.top && ev.clientY <= r.bottom;
+    });
+    if (hit >= 0) pickAnswer(targets[hit], hit === L.answer, L);
+  };
+  item.addEventListener("pointerup", drop);
+  item.addEventListener("pointercancel", () => { dragging = false; item.style.transform = ""; });
+}
+function win(L){
+  if (locked) return;
+  locked = true; finished = "win";
+  goodSound();
+  $("board").style.pointerEvents = "none";
+  if (!solved.has(cur)){
+    solved.add(cur);
+    starCount += (hearts === MAX_HEARTS && !hintUsed) ? 3 : (hearts >= 2 ? 2 : 1);
+  }
+  $("starPill").textContent = "⭐ " + starCount;
+  const fb = $("feedback");
+  fb.className = "feedback show good";
+  fb.textContent = t().bravo + bi(L.why);
+  $("hintBtn").classList.add("hidden");
+  const nx = $("nextBtn");
+  nx.classList.remove("hidden");
+  nx.textContent = cur >= TOTAL_LEVELS ? t().finish : t().next;
+  nx.onclick = () => { if (cur < TOTAL_LEVELS) openLevel(cur + 1); else { chapter = 6; renderHome(); show(true); } };
+  confetti();
+}
+function confetti(){
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const c = $("confetti"); c.innerHTML = ""; c.classList.remove("hidden");
+  const colors = ["#6d28d9","#f59e0b","#16a34a","#ec4899","#0ea5e9"];
+  for (let i = 0; i < 36; i++){
+    const p = document.createElement("i");
+    p.style.left = Math.random() * 100 + "%";
+    p.style.background = colors[i % colors.length];
+    p.style.animationDelay = (Math.random() * .35) + "s";
+    c.appendChild(p);
+  }
+  setTimeout(() => c.classList.add("hidden"), 2000);
+}
+$("playBtn").onclick = () => openLevel(cur);
+$("backBtn").onclick = () => { clearTimers(); chapter = Math.floor((cur - 1) / 100); renderHome(); show(true); };
+$("langBtn").onclick = () => { lang = lang === "ar" ? "en" : "ar"; applyLang(); };
+applyLang();
+</script>
+</body>
+</html>
