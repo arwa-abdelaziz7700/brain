@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <meta name="description" content="لعبة اختبار الذكاء — 700 مستوى ألغاز وخدع واستنتاج ومين المجرم، عندك 3 قلوب بس وكل غلطة بتخسّرك قلب">
-<link rel="icon" href="data:,">
+<link rel="manifest" href="manifest.webmanifest" /><link rel="icon" type="image/png" sizes="512x512" href="icon.png" /><link rel="icon" type="image/svg+xml" href="icon.svg" /><link rel="apple-touch-icon" href="icon.png" /><meta name="theme-color" content="#6d28d9" /><meta name="mobile-web-app-capable" content="yes" /><meta name="apple-mobile-web-app-capable" content="yes" /><meta name="apple-mobile-web-app-status-bar-style" content="default" /><meta name="apple-mobile-web-app-title" content="Brain" />
 <title>لعبة اختبار الذكاء</title>
 <style>
 :root{
@@ -2463,5 +2463,5 @@ $("backBtn").onclick = () => { clearTimers(); chapter = Math.floor((cur - 1) / 1
 $("langBtn").onclick = () => { lang = lang === "ar" ? "en" : "ar"; applyLang(); };
 applyLang();
 </script>
-</body>
+<script>if('serviceWorker' in navigator){window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}let deferredPrompt;window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;const b=document.createElement('button');b.textContent='تثبيت التطبيق';b.style.cssText='position:fixed;bottom:20px;inset-inline-start:16px;z-index:9999;padding:12px 18px;border:0;border-radius:999px;background:#6d28d9;color:#fff;font-weight:800;box-shadow:0 6px 20px rgba(0,0,0,.3)';b.onclick=async()=>{b.remove();deferredPrompt.prompt();await deferredPrompt.userChoice;deferredPrompt=null;};document.body.appendChild(b);});window.addEventListener('appinstalled',()=>{deferredPrompt=null;});</script></body>
 </html>
